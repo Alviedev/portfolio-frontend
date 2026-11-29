@@ -1,3 +1,5 @@
+import { categories as postCategories } from "../data/posts";
+
 interface BlogFiltersProps {
   activeFilter: string;
   setActiveFilter: (filter: string) => void;
@@ -7,7 +9,7 @@ export default function BlogFilters({
   activeFilter,
   setActiveFilter,
 }: BlogFiltersProps) {
-  const categories = ["All", "Personal", "Professional"];
+  const categories = ["All", ...postCategories];
 
   return (
     <div className="flex justify-center space-x-4">

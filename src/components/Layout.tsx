@@ -40,6 +40,16 @@ export default function Layout() {
                   Blog
                 </Link>
               </li>
+              {import.meta.env.DEV && (
+                <li>
+                  <Link
+                    to="/blog/manage"
+                    className="hover:bg-pico-header-text hover:text-pico-header transition-colors border border-dashed border-pico-header-text px-2 py-0.5 rounded"
+                  >
+                    Manage
+                  </Link>
+                </li>
+              )}
               <li>
                 <Link
                   to="/contact"

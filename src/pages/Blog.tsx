@@ -1,6 +1,7 @@
 import React from "react";
 import BlogFilters from "../components/BlogFilters";
-import { blogPosts } from "../data/BlogPosts";
+import { blogPosts } from "../data/posts";
+import { excerpt } from "../lib/bbcode";
 import { Link } from "react-router-dom";
 
 export default function Blog() {
@@ -28,9 +29,7 @@ export default function Blog() {
             <div className="text-sm text-pico-text mb-4">
               {post.date} | {post.category}
             </div>
-            <p className="text-pico-header-text">
-              {post.content.substring(0, 100)}...
-            </p>
+            <p className="text-pico-header-text">{excerpt(post.content, 100)}</p>
             <Link
               to={`/blog/${post.id}`}
               className="text-blue-500 hover:underline"
