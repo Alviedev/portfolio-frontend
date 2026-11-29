@@ -4,7 +4,7 @@ One codebase, two separate sites:
 
 | Profile   | What's on it                                      | Dev               | Build                                |
 |-----------|---------------------------------------------------|-------------------|--------------------------------------|
-| `gamedev` | Games, EnControl community, blog, CV                            | `npm run dev`     | `npm run build` → `dist/`            |
+| `gamedev` | Games, EnControl community, blog, CV              | `npm run dev`     | `npm run build` → `dist/`            |
 | `pro`     | Cuentas Claras, EnControl website, CV             | `npm run dev:pro` | `npm run build:pro` → `dist-pro/`    |
 
 `VITE_PROFILE` picks the profile (default `gamedev`; `.env.pro` sets it for `--mode pro`).
