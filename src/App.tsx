@@ -10,8 +10,13 @@ import Contact from "./pages/Contact";
 import CV from "./pages/CV";
 import { Scene } from "./pages/Scene";
 
-const PostManager = lazy(() => import("./pages/blog-admin/PostManager"));
-const PostEditor = lazy(() => import("./pages/blog-admin/PostEditor"));
+// Only reference the admin pages in dev, so production builds don't emit their chunks at all.
+const PostManager = import.meta.env.DEV
+  ? lazy(() => import("./pages/blog-admin/PostManager"))
+  : () => null;
+const PostEditor = import.meta.env.DEV
+  ? lazy(() => import("./pages/blog-admin/PostEditor"))
+  : () => null;
 
 export default function App() {
   return (
@@ -26,7 +31,7 @@ export default function App() {
             <Route path="blog/:id" element={<SinglePost />} />
             <Route path="contact" element={<Contact />} />
             <Route path="cv" element={<CV />} />
-            <Route path="scene" element={<Scene />} />
+            {import.meta.env.DEV && <Route path="scene" element={<Scene />} />}
             {import.meta.env.DEV && (
               <Route
                 path="blog/manage"

@@ -2,6 +2,9 @@ import { useLocation, useOutlet } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import "./PageTransition.css";
 
+// Keep in sync with the animation durations in PageTransition.css.
+const PHASE_MS = 250;
+
 export default function PageTransition() {
   const location = useLocation();
   const currentOutlet = useOutlet();
@@ -17,18 +20,20 @@ export default function PageTransition() {
       pendingLocation.current = location;
       setStage("out");
     }
-  }, [location]);
+  }, [location, currentOutlet, displayLocation.pathname]);
 
   useEffect(() => {
     if (stage === "out") {
       const t = setTimeout(() => {
         setDisplayOutlet(pendingOutlet.current);
         setDisplayLocation(pendingLocation.current);
+        // New page starts at the top (otherwise opening a post keeps the list's scroll offset).
+        window.scrollTo(0, 0);
         setStage("in");
-      }, 400);
+      }, PHASE_MS);
       return () => clearTimeout(t);
     } else if (stage === "in") {
-      const t = setTimeout(() => setStage("idle"), 400);
+      const t = setTimeout(() => setStage("idle"), PHASE_MS);
       return () => clearTimeout(t);
     }
   }, [stage]);

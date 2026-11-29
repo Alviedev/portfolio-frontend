@@ -24,18 +24,18 @@
 
 /* Content fades out with scanlines appearing */
 .scanline-transition.out .scanline-overlay {
-  animation: scanlines-in 0.4s steps(5) forwards;
+  animation: scanlines-in 0.25s steps(4) forwards;
 }
 .scanline-transition.out .scanline-content {
-  animation: content-out 0.4s steps(5) forwards;
+  animation: content-out 0.25s steps(4) forwards;
 }
 
 /* Content fades in with scanlines disappearing */
 .scanline-transition.in .scanline-overlay {
-  animation: scanlines-out 0.4s steps(5) forwards;
+  animation: scanlines-out 0.25s steps(4) forwards;
 }
 .scanline-transition.in .scanline-content {
-  animation: content-in 0.4s steps(5) forwards;
+  animation: content-in 0.25s steps(4) forwards;
 }
 
 @keyframes content-out {

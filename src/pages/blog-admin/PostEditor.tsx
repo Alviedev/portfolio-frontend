@@ -24,14 +24,14 @@ function draftKeyFor(id: string | undefined) {
   return `blog-draft:${id ?? "new"}`;
 }
 
-function loadDraft(id: string | undefined, fallback: DraftState): DraftState {
+function loadDraft(id: string | undefined): Partial<DraftState> | null {
   try {
     const raw = localStorage.getItem(draftKeyFor(id));
-    if (raw) return { ...fallback, ...(JSON.parse(raw) as Partial<DraftState>) };
+    if (raw) return JSON.parse(raw) as Partial<DraftState>;
   } catch {
     // ignore malformed draft
   }
-  return fallback;
+  return null;
 }
 
 export default function PostEditor() {
@@ -58,14 +58,18 @@ export default function PostEditor() {
         content: "",
       };
 
-  const [form, setForm] = useState<DraftState>(() => loadDraft(id, defaults));
+  // A draft only exists once the user has typed something; opening the editor never creates one.
+  const [restoredDraft, setRestoredDraft] = useState(() => loadDraft(id) !== null);
+  const [form, setForm] = useState<DraftState>(() => ({ ...defaults, ...loadDraft(id) }));
+  const dirty = useRef(false);
   const [slugTouched, setSlugTouched] = useState(isEditMode);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [status, setStatus] = useState<"idle" | "saving" | "saved">("idle");
   const [showPreview, setShowPreview] = useState(true);
 
   useEffect(() => {
-    localStorage.setItem(draftKeyFor(id), JSON.stringify(form));
+    if (dirty.current) localStorage.setItem(draftKeyFor(id), JSON.stringify(form));
   }, [form, id]);
 
   if (isEditMode && !existingPost) {
@@ -79,7 +83,14 @@ export default function PostEditor() {
     );
   }
 
+  function discardDraft() {
+    localStorage.removeItem(draftKeyFor(id));
+    dirty.current = false;
+    setRestoredDraft(false);
+  }
+
   function update<K extends keyof DraftState>(key: K, value: DraftState[K]) {
+    dirty.current = true;
     setForm((prev) => {
       const next = { ...prev, [key]: value };
       if (key === "title" && !slugTouched && !isEditMode) {
@@ -91,6 +102,7 @@ export default function PostEditor() {
 
   async function handleSave() {
     setError(null);
+    setNotice(null);
 
     if (!form.title.trim()) {
       setError("Title is required.");
@@ -123,16 +135,14 @@ export default function PostEditor() {
         const dir = directory ?? (await connect());
         if (dir) {
           await writePostFile(dir, filename, contents);
-          localStorage.removeItem(draftKeyFor(id));
+          discardDraft();
           setStatus("saved");
           navigate("/blog/manage");
           return;
         }
       }
       downloadPostFile(filename, contents);
-      setError(
-        `Downloaded ${filename} — move it into src/data/posts/ to publish it.`
-      );
+      setNotice(`Downloaded ${filename} — move it into src/data/posts/ to publish it.`);
       setStatus("idle");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to save post.");
@@ -152,7 +162,7 @@ export default function PostEditor() {
       content: form.content,
     };
     await navigator.clipboard.writeText(`${JSON.stringify(record, null, 2)}\n`);
-    setError("Copied JSON to clipboard.");
+    setNotice("Copied JSON to clipboard.");
   }
 
   return (
@@ -171,6 +181,24 @@ export default function PostEditor() {
       </div>
 
       {error && <div className="mb-4 p-3 rounded bg-red-100 text-red-800 text-sm">{error}</div>}
+      {notice && (
+        <div className="mb-4 p-3 rounded bg-emerald-100 text-emerald-900 text-sm">{notice}</div>
+      )}
+      {restoredDraft && (
+        <div className="mb-4 p-3 rounded bg-amber-100 text-amber-900 text-sm flex items-center justify-between gap-4">
+          <span>Restored an unsaved draft from this browser.</span>
+          <button
+            type="button"
+            onClick={() => {
+              discardDraft();
+              setForm(defaults);
+            }}
+            className="underline hover:opacity-70 shrink-0"
+          >
+            Discard draft
+          </button>
+        </div>
+      )}
 
       <div>
         <div>
@@ -246,12 +274,16 @@ export default function PostEditor() {
             >
               Copy JSON
             </button>
-            <Link
-              to="/blog/manage"
+            <button
+              type="button"
+              onClick={() => {
+                discardDraft();
+                navigate("/blog/manage");
+              }}
               className="px-4 py-2 rounded bg-gray-200 text-black hover:bg-gray-300"
             >
               Cancel
-            </Link>
+            </button>
           </div>
         </div>
 
