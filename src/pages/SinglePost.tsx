@@ -5,6 +5,8 @@ import { excerpt } from "../lib/bbcode";
 import { formatPostDate, readingTime } from "../lib/postMeta";
 import BbcodePreview from "../components/BbcodePreview";
 
+const siteUrl = import.meta.env.VITE_GAMEDEV_URL;
+
 export default function SinglePost() {
   const { id } = useParams();
   const post = blogPosts.find((p) => p.id === id);
@@ -30,7 +32,7 @@ export default function SinglePost() {
         <meta property="og:title" content={post.title} />
         <meta property="og:description" content={description} />
         <meta property="og:type" content="article" />
-        <meta property="og:url" content={`https://www.alvie.dev/blog/${post.id}`} />
+        {siteUrl && <meta property="og:url" content={`${siteUrl}/blog/${post.id}`} />}
       </Helmet>
       <article className="max-w-[70ch] mx-auto py-10">
         <Link

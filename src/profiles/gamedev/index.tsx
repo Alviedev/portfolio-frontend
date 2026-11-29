@@ -22,6 +22,9 @@ function lazyPage(element: React.ReactNode) {
   return <Suspense fallback={null}>{element}</Suspense>;
 }
 
+// Linked by account DID rather than handle, so the link survives handle changes.
+const BLUESKY_PROFILE = "https://bsky.app/profile/did:plc:gqpmmdg2alesdg3kkzmfadre";
+
 export const profile: SiteProfile = {
   id: "gamedev",
   name: "Alvaro Santana",
@@ -35,7 +38,7 @@ export const profile: SiteProfile = {
     "I also co-founded EnControl, the largest game developer community in Nuevo León, Mexico, where we run meetups, weekly coworking sessions and booths at local events.",
   ],
   contactLinks: [
-    { label: "Bluesky", url: "https://bsky.app/profile/alvie.dev", icon: SiBluesky },
+    { label: "Bluesky", url: BLUESKY_PROFILE, icon: SiBluesky },
     { label: "Itch.io", url: "https://alviedev.itch.io/", icon: FaItchIo },
     { label: "LinkedIn", url: "https://www.linkedin.com/in/alvarofsantana/", icon: FaLinkedin },
   ],
