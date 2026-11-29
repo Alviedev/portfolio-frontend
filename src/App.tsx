@@ -5,6 +5,7 @@ import About from "./pages/About";
 import Projects from "./pages/Projects";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
+import CV from "./pages/CV";
 import { profile } from "./profiles/active";
 
 export default function App() {
@@ -17,6 +18,7 @@ export default function App() {
             <Route path="about" element={<About />} />
             <Route path="projects" element={<Projects />} />
             <Route path="contact" element={<Contact />} />
+            <Route path="cv" element={<CV />} />
             {profile.routes}
             <Route path="*" element={<NotFound />} />
           </Route>

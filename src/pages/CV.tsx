@@ -1,4 +1,4 @@
-import cvUrl from "./assets/cv_Alvaro.pdf";
+import cvUrl from "../assets/cv_Alvaro.pdf";
 
 export default function CV() {
   return (

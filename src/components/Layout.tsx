@@ -8,6 +8,7 @@ const navItems: NavItem[] = [
   { to: "/about", label: "About" },
   { to: "/projects", label: "Projects" },
   ...profile.nav,
+  { to: "/cv", label: "CV" },
   { to: "/contact", label: "Contact" },
 ];
 
@@ -48,6 +49,13 @@ export default function Layout() {
 
       <footer className="w-full bg-pico-header text-pico-header-text text-center p-4 text-sm tracking-widest uppercase">
         © {new Date().getFullYear()} {profile.name}
+        {profile.footerLink && (
+          <div className="mt-1 text-[0.65rem] tracking-wider normal-case opacity-70">
+            <a href={profile.footerLink.url} className="hover:opacity-100 hover:underline">
+              {profile.footerLink.label} →
+            </a>
+          </div>
+        )}
       </footer>
     </div>
   );

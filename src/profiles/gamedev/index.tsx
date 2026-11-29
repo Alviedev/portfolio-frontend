@@ -53,6 +53,9 @@ export const profile: SiteProfile = {
       </a>
     </>
   ),
+  footerLink: import.meta.env.VITE_PRO_URL
+    ? { label: "Software engineering portfolio", url: import.meta.env.VITE_PRO_URL }
+    : undefined,
   nav: [
     { to: "/blog", label: "Blog" },
     ...(import.meta.env.DEV ? [{ to: "/blog/manage", label: "Manage", devOnly: true }] : []),

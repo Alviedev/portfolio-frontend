@@ -47,6 +47,8 @@ export interface SiteProfile {
   contactLinks: ContactLink[];
   projects: Project[];
   projectsIntro?: ReactNode;
+  /** Small footer link to the other site. Hidden when its URL isn't configured (see .env). */
+  footerLink?: { label: string; url: string };
   /** Extra nav entries, inserted after Projects. */
   nav: NavItem[];
   /** Extra <Route> elements under the layout route. */

@@ -1,5 +1,5 @@
 import type { Project } from "../types";
-import encontrolLogo from "./assets/EstasEnControl.png";
+import encontrolLogo from "../../assets/EstasEnControl.png";
 import itCounts from "./assets/itcounts.png";
 import pyrohexnics from "./assets/pyrohexnics.png";
 import norterrestres from "./assets/norterrestres.png";

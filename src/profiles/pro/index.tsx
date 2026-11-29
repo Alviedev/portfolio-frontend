@@ -1,7 +1,8 @@
-import { Route } from "react-router-dom";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import type { SiteProfile } from "../types";
-import CV from "./CV";
+import encontrolLogo from "../../assets/EstasEnControl.png";
+
+const gamedevUrl = import.meta.env.VITE_GAMEDEV_URL;
 
 export const profile: SiteProfile = {
   id: "pro",
@@ -37,7 +38,25 @@ export const profile: SiteProfile = {
       ],
       links: [{ label: "cuentasclaras.alvie.dev", url: "https://cuentasclaras.alvie.dev/" }],
     },
+    {
+      id: "encontrol-site",
+      title: "EnControl website",
+      description:
+        "The website for EnControl, a game developer community in Monterrey, Mexico, that I co-founded. I designed and built it on my own: a bilingual React + TypeScript site that showcases the community's 110+ games, 30+ developers and its events.",
+      imageUrl: encontrolLogo,
+      contain: true,
+      tags: ["React", "TypeScript", "Vite", "Playwright", "Cloudflare", "Solo build"],
+      highlights: [
+        "Build-time data pipeline: Node scripts pull games and community data from the Steam, itch.io, Bluesky and Discord APIs, and a validation step checks it before every build.",
+        "Pre-rendering: after the Vite build, Playwright crawls the site like a search engine would and saves every page as static HTML, so crawlers and link previews get full content and metadata without running JavaScript.",
+        "JSON data model with permanent IDs as page URLs, designed to move into database tables later.",
+        "Spanish and English throughout, with per-language metadata.",
+        "Showreel: a full-screen kiosk page for event screens that cycles through gameplay clips with QR codes to each store page.",
+      ],
+      links: [{ label: "encontrol.dev", url: "https://encontrol.dev/" }],
+    },
   ],
-  nav: [{ to: "/cv", label: "CV" }],
-  routes: <Route path="cv" element={<CV />} />,
+  footerLink: gamedevUrl ? { label: "Game dev portfolio", url: gamedevUrl } : undefined,
+  nav: [],
+  routes: null,
 };
