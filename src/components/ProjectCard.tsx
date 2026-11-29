@@ -1,6 +1,15 @@
-import type { Project } from "../data/projects";
+import type { Project } from "../profiles/types";
 
-export default function ProjectCard({ title, description, imageUrl, pixelated, contain, tags, links }: Project) {
+export default function ProjectCard({
+  title,
+  description,
+  imageUrl,
+  pixelated,
+  contain,
+  tags,
+  highlights,
+  links,
+}: Project) {
   return (
     <div className="border border-pico-text/30 rounded-lg overflow-hidden flex flex-col bg-black/10">
       {imageUrl && (
@@ -25,7 +34,15 @@ export default function ProjectCard({ title, description, imageUrl, pixelated, c
             </li>
           ))}
         </ul>
-        <p className="text-pico-header-text flex-grow">{description}</p>
+        <p className="text-pico-header-text">{description}</p>
+        {highlights && highlights.length > 0 && (
+          <ul className="mt-4 space-y-2 text-sm text-pico-header-text/90 list-disc pl-5">
+            {highlights.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        )}
+        <div className="flex-grow" />
         <div className="mt-4 flex flex-wrap gap-4">
           {links.map((link) => (
             <a

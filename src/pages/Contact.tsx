@@ -1,43 +1,30 @@
-import { FaLinkedin, FaItchIo } from "react-icons/fa";
-import { SiBluesky } from "react-icons/si";
+import { Helmet } from "react-helmet-async";
+import { profile } from "../profiles/active";
 
 export default function Contact() {
   return (
     <div className="max-w-3xl mx-auto text-center py-16">
-      <h1 className="text-4xl font-bold text-pico-header-text">Contact Me</h1>
-      <p className="text-lg text-pico-text">Find me on these platforms:</p>
-
-      <div className="flex justify-center space-x-6">
-        {/* Bluesky */}
-        <a
-          href="https://bsky.app/profile/alvie.dev"
-          target="Bluesky"
-          rel="noopener noreferrer"
-          className="text-blue-500 hover:text-blue-700 transition duration-300 text-3xl"
-        >
-          <SiBluesky />
-        </a>
-
-        {/* Itch.io */}
-        <a
-          href="https://alviedev.itch.io/"
-          target="Itch.io"
-          rel="noopener noreferrer"
-          className="text-red-500 hover:text-red-700 transition duration-300 text-3xl"
-        >
-          <FaItchIo />
-        </a>
-
-        {/* LinkedIn */}
-        <a
-          href="https://www.linkedin.com/in/alvarofsantana/"
-          target="Linkedin"
-          rel="noopener noreferrer"
-          className="text-blue-700 hover:text-blue-900 transition duration-300 text-3xl"
-        >
-          <FaLinkedin />
-        </a>
-      </div>
+      <Helmet>
+        <title>{`Contact | ${profile.name}`}</title>
+      </Helmet>
+      <h1 className="text-4xl font-bold text-pico-header-text mb-3">Contact Me</h1>
+      <p className="text-lg text-pico-text mb-8">Find me on these platforms:</p>
+      <ul className="flex justify-center flex-wrap gap-6">
+        {profile.contactLinks.map(({ label, url, icon: Icon }) => (
+          <li key={url}>
+            <a
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={label}
+              className="flex flex-col items-center gap-2 text-pico-text hover:text-pico-header-text transition-colors"
+            >
+              <Icon className="text-4xl" />
+              <span className="text-sm">{label}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

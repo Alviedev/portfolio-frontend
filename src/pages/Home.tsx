@@ -1,18 +1,17 @@
 import { Link } from "react-router-dom";
+import { profile } from "../profiles/active";
+
 export default function Home() {
   return (
-    <div className="text-center py-20">
-      <h1 className="text-5xl font-bold text-pico-header-text mb-4">
-        Welcome to My Portfolio
-      </h1>
-      <p className="text-lg text-pico-text mb-6">
-        Full Stack Software Engineer, Game Developer
-      </p>
+    <div className="text-center py-20 max-w-3xl mx-auto">
+      <h1 className="text-5xl font-bold text-pico-header-text mb-3">{profile.name}</h1>
+      <p className="text-xl text-pico-header mb-6 uppercase tracking-widest">{profile.role}</p>
+      <p className="text-lg text-pico-text mb-10">{profile.homeBlurb}</p>
       <Link
-        to="/projects"
-        className="bg-blue-600 text-pico-header-text px-6 py-3 rounded-lg text-lg font-semibold hover:bg-blue-700 transition"
+        to={profile.homeCta.to}
+        className="bg-pico-header text-pico-header-text px-6 py-3 rounded-lg text-lg font-semibold hover:opacity-80 transition"
       >
-        View My Work
+        {profile.homeCta.label}
       </Link>
     </div>
   );

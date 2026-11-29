@@ -20,7 +20,12 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
-    "noUncheckedSideEffectImports": true
+    "noUncheckedSideEffectImports": true,
+
+    /* Type-check against the gamedev profile; both profiles share the SiteProfile type. */
+    "paths": {
+      "@profile": ["./src/profiles/gamedev/index.tsx"]
+    }
   },
   "include": ["src"]
 }
