@@ -1,8 +1,13 @@
+import { Helmet } from "react-helmet-async";
 import cvUrl from "../assets/cv_Alvaro.pdf";
+import { profile } from "../profiles/active";
 
 export default function CV() {
   return (
     <div className="text-center py-16">
+      <Helmet>
+        <title>{`CV | ${profile.name}`}</title>
+      </Helmet>
       <h1 className="text-4xl font-bold text-pico-header-text mb-4">My CV</h1>
       <p className="text-lg text-pico-text mb-6">Click to download.</p>
       <a

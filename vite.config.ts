@@ -3,8 +3,16 @@ import react from "@vitejs/plugin-react-swc";
 import tailwindcss from "@tailwindcss/vite";
 
 const PROFILES = {
-  gamedev: { title: "Alvaro Santana | Game Developer" },
-  pro: { title: "Alvaro Santana | Software Engineer" },
+  gamedev: {
+    title: "Alvaro Santana | Game Developer",
+    description:
+      "Alvaro Santana makes small games in Godot and PICO-8 and co-founded EnControl, Monterrey's game dev community.",
+  },
+  pro: {
+    title: "Alvaro Santana | Software Engineer",
+    description:
+      "Alvaro Santana is a full-stack software engineer with 5+ years building web applications for clients in the U.S. and Latin America.",
+  },
 } as const;
 
 // One codebase, two sites. VITE_PROFILE picks which one gets built (default: gamedev).
@@ -26,9 +34,14 @@ export default defineConfig(({ mode }) => {
       react(),
       tailwindcss(),
       {
-        name: "profile-html-title",
+        name: "profile-html-meta",
         transformIndexHtml: (html) =>
-          html.replace(/<title>.*?<\/title>/, `<title>${PROFILES[profile].title}</title>`),
+          html
+            .replace(/<title>.*?<\/title>/, `<title>${PROFILES[profile].title}</title>`)
+            .replace(
+              /<meta name="description" content="[^"]*" \/>/,
+              `<meta name="description" content="${PROFILES[profile].description}" />`,
+            ),
       },
     ],
     resolve: {

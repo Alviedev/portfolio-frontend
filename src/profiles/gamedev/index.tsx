@@ -14,9 +14,6 @@ const PostManager = import.meta.env.DEV
 const PostEditor = import.meta.env.DEV
   ? lazy(() => import("../../pages/blog-admin/PostEditor"))
   : () => null;
-const Scene = import.meta.env.DEV
-  ? lazy(() => import("../../pages/Scene").then((m) => ({ default: m.Scene })))
-  : () => null;
 
 function lazyPage(element: React.ReactNode) {
   return <Suspense fallback={null}>{element}</Suspense>;
@@ -69,7 +66,6 @@ export const profile: SiteProfile = {
       <Route path="blog/:id" element={<SinglePost />} />
       {import.meta.env.DEV && (
         <>
-          <Route path="scene" element={lazyPage(<Scene />)} />
           <Route path="blog/manage" element={lazyPage(<PostManager />)} />
           <Route path="blog/manage/new" element={lazyPage(<PostEditor />)} />
           <Route path="blog/manage/:id/edit" element={lazyPage(<PostEditor />)} />
