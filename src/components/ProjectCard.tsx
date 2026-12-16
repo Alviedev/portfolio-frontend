@@ -1,4 +1,4 @@
-import type { Project } from "../profiles/types";
+import type { Project } from "../site/types";
 
 export default function ProjectCard({
   title,
@@ -6,6 +6,7 @@ export default function ProjectCard({
   imageUrl,
   pixelated,
   contain,
+  imageBackground,
   tags,
   highlights,
   links,
@@ -17,7 +18,10 @@ export default function ProjectCard({
           src={imageUrl}
           alt={title}
           loading="lazy"
-          className={`w-full h-48 ${contain ? "object-contain bg-[#f2f2f2] p-6" : "object-cover"} ${
+          style={imageBackground ? { backgroundColor: imageBackground } : undefined}
+          className={`w-full h-48 ${
+            !contain ? "object-cover" : imageBackground ? "object-contain" : "object-contain bg-[#f2f2f2] p-6"
+          } ${
             pixelated ? "[image-rendering:pixelated]" : ""
           }`}
         />

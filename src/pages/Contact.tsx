@@ -1,16 +1,16 @@
 import { Helmet } from "react-helmet-async";
-import { profile } from "../profiles/active";
+import { site } from "../site";
 
 export default function Contact() {
   return (
     <div className="max-w-3xl mx-auto text-center py-16">
       <Helmet>
-        <title>{`Contact | ${profile.name}`}</title>
+        <title>{`Contact | ${site.name}`}</title>
       </Helmet>
       <h1 className="text-4xl font-bold text-pico-header-text mb-3">Contact Me</h1>
       <p className="text-lg text-pico-text mb-8">Find me on these platforms:</p>
       <ul className="flex justify-center flex-wrap gap-6">
-        {profile.contactLinks.map(({ label, url, icon: Icon }) => (
+        {site.contactLinks.map(({ label, url, icon: Icon }) => (
           <li key={url}>
             <a
               href={url}

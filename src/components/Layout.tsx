@@ -1,13 +1,14 @@
 import { Link } from "react-router-dom";
 import PageTransition from "./PageTransition";
-import { profile } from "../profiles/active";
-import type { NavItem } from "../profiles/types";
+import { site } from "../site";
+import type { NavItem } from "../site/types";
 
 const navItems: NavItem[] = [
   { to: "/", label: "Home" },
   { to: "/about", label: "About" },
   { to: "/projects", label: "Projects" },
-  ...profile.nav,
+  { to: "/blog", label: "Blog" },
+  ...(import.meta.env.DEV ? [{ to: "/blog/manage", label: "Manage", devOnly: true }] : []),
   { to: "/cv", label: "CV" },
   { to: "/contact", label: "Contact" },
 ];
@@ -18,7 +19,7 @@ export default function Layout() {
       <header className="w-full bg-pico-header text-pico-header-text p-4">
         <div className="max-w-7xl mx-auto flex flex-col items-center gap-4 sm:flex-row sm:justify-between">
           <Link to="/" className="text-2xl font-bold tracking-widest uppercase">
-            {profile.name}
+            {site.name}
           </Link>
           <nav>
             <ul className="flex flex-wrap justify-center gap-4 uppercase tracking-wider text-sm">
@@ -48,14 +49,7 @@ export default function Layout() {
       </main>
 
       <footer className="w-full bg-pico-header text-pico-header-text text-center p-4 text-sm tracking-widest uppercase">
-        © {new Date().getFullYear()} {profile.name}
-        {profile.footerLink && (
-          <div className="mt-1 text-[0.65rem] tracking-wider normal-case opacity-70">
-            <a href={profile.footerLink.url} className="hover:opacity-100 hover:underline">
-              {profile.footerLink.label} →
-            </a>
-          </div>
-        )}
+        © {new Date().getFullYear()} {site.name}
       </footer>
     </div>
   );

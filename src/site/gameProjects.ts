@@ -1,12 +1,12 @@
-import type { Project } from "../types";
-import encontrolLogo from "../../assets/EstasEnControl.png";
+import type { Project } from "./types";
+import encontrolLogo from "../assets/EstasEnControl.png";
 import itCounts from "./assets/itcounts.png";
 import pyrohexnics from "./assets/pyrohexnics.png";
 import norterrestres from "./assets/norterrestres.webp";
 import antidle from "./assets/antidle.png";
 
 // Ordered most recent / most relevant first.
-export const projects: Project[] = [
+export const gameProjects: Project[] = [
   {
     id: "encontrol",
     title: "EnControl",

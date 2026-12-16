@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CuentasClaras</title>
+  <meta name="description" content="A WhatsApp-native, proportional expense ledger — built end-to-end with .NET 8, React, and Claude. It ran in production for one household; this page documents how it was built." />
+  <link rel="canonical" href="https://cuentasclaras.alvie.dev/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="CuentasClaras" />
+  <meta property="og:title" content="CuentasClaras" />
+  <meta property="og:description" content="A WhatsApp-native, proportional expense ledger — built end-to-end with .NET 8, React, and Claude. It ran in production for one household; this page documents how it was built." />
+  <meta property="og:url" content="https://cuentasclaras.alvie.dev/" />
+  <meta property="og:locale" content="en_US" />
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="CuentasClaras" />
+  <meta name="twitter:description" content="A WhatsApp-native, proportional expense ledger — built end-to-end with .NET 8, React, and Claude. It ran in production for one household; this page documents how it was built." />
+
+  <meta name="theme-color" content="#ECE7D8" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#10170F" media="(prefers-color-scheme: dark)" />
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%92%3C/text%3E%3C/svg%3E" />
+
+<style>
+  @font-face {
+    font-family: 'Fraunces';
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+    src: url(/fonts/fraunces.woff2) format('woff2');
+  }
+  @font-face {
+    font-family: 'Fraunces';
+    font-weight: 900;
+    font-style: normal;
+    font-display: swap;
+    src: url(/fonts/fraunces.woff2) format('woff2');
+  }
+  @font-face {
+    font-family: 'IBM Plex Sans';
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    src: url(/fonts/plexsans.woff2) format('woff2');
+  }
+  @font-face {
+    font-family: 'IBM Plex Sans';
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+    src: url(/fonts/plexsans.woff2) format('woff2');
+  }
+  @font-face {
+    font-family: 'IBM Plex Sans';
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+    src: url(/fonts/plexsans.woff2) format('woff2');
+  }
+  @font-face {
+    font-family: 'IBM Plex Mono';
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    src: url(/fonts/plexmono400.woff2) format('woff2');
+  }
+  @font-face {
+    font-family: 'IBM Plex Mono';
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+    src: url(/fonts/plexmono500.woff2) format('woff2');
+  }
+
+  /* ============ Tokens ============ */
+  :root {
+    --bg: #ECE7D8;
+    --surface: #F7F4EA;
+    --surface-2: #E3DDC8;
+    --ink: #1C2621;
+    --ink-muted: #5B6259;
+    --brass: #8C6A2E;
+    --brass-strong: #6E5323;
+    --brass-ink: #FBF8EF;
+    --green: #1B7A57;
+    --red: #8C3B32;
+    --line: rgba(28, 38, 33, 0.16);
+    --line-strong: rgba(28, 38, 33, 0.3);
+    --shadow: 0 1px 0 rgba(28, 38, 33, 0.06);
+
+    --font-display: 'Fraunces', ui-serif, Georgia, serif;
+    --font-body: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #10170F;
+      --surface: #182119;
+      --surface-2: #1F2A21;
+      --ink: #ECE6D3;
+      --ink-muted: #A9A492;
+      --brass: #D8B372;
+      --brass-strong: #EACB8E;
+      --brass-ink: #1B1408;
+      --green: #57C89C;
+      --red: #D08277;
+      --line: rgba(236, 230, 211, 0.14);
+      --line-strong: rgba(236, 230, 211, 0.26);
+      --shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #10170F;
+    --surface: #182119;
+    --surface-2: #1F2A21;
+    --ink: #ECE6D3;
+    --ink-muted: #A9A492;
+    --brass: #D8B372;
+    --brass-strong: #EACB8E;
+    --brass-ink: #1B1408;
+    --green: #57C89C;
+    --red: #D08277;
+    --line: rgba(236, 230, 211, 0.14);
+    --line-strong: rgba(236, 230, 211, 0.26);
+    --shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
+  }
+
+  /* ============ Base ============ */
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 900;
+    text-wrap: balance;
+    margin: 0;
+    color: var(--ink);
+  }
+
+  p { margin: 0; }
+
+  a { color: inherit; }
+
+  ::selection { background: var(--brass); color: var(--brass-ink); }
+
+  :focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+  }
+
+  .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+  /* ============ Structure ============ */
+  .spine {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 0 28px;
+    border-left: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+  }
+
+  section { padding: 72px 0; }
+  section + section { border-top: 1px solid var(--line); }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--brass);
+    margin: 0 0 14px;
+  }
+
+  .lede {
+    font-size: 18px;
+    color: var(--ink-muted);
+    max-width: 62ch;
+    line-height: 1.65;
+  }
+
+  /* ============ Hero ============ */
+  .hero {
+    position: relative;
+    background: var(--bg);
+    padding: 96px 0 64px;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent,
+      transparent 43px,
+      var(--line) 43px,
+      var(--line) 44px
+    );
+    -webkit-mask-image: linear-gradient(to bottom, transparent, black 15%, black 75%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, black 15%, black 75%, transparent);
+    opacity: 0.6;
+  }
+
+  .hero-inner { position: relative; }
+
+  .corner {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    border-color: var(--brass);
+    opacity: 0.75;
+  }
+  .corner.tl { top: -18px; left: -6px; border-top: 2px solid var(--brass); border-left: 2px solid var(--brass); }
+  .corner.br { bottom: -18px; right: -6px; border-bottom: 2px solid var(--brass); border-right: 2px solid var(--brass); }
+
+  .wordmark {
+    font-size: clamp(48px, 9vw, 92px);
+    line-height: 0.98;
+    letter-spacing: -0.01em;
+    text-shadow:
+      0.5px 0.5px 0 rgba(0,0,0,0.18),
+      -0.5px -0.5px 0 rgba(255,255,255,0.08);
+  }
+
+  .tagline {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 600;
+    font-size: clamp(18px, 2.4vw, 24px);
+    color: var(--brass);
+    margin-top: 18px;
+  }
+
+  .hero .lede { margin-top: 18px; font-size: 19px; }
+
+  /* ============ Live status ============ */
+  .status-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 28px;
+    padding: 9px 16px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--ink-muted);
+  }
+
+  .status-dot {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ink-muted);
+    flex-shrink: 0;
+  }
+  .status-dot.online { background: var(--green); }
+  .status-dot.offline { background: var(--red); }
+  .status-dot.online::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: inherit;
+    animation: status-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+  @keyframes status-ping {
+    0% { transform: scale(1); opacity: 0.65; }
+    100% { transform: scale(2.6); opacity: 0; }
+  }
+
+  .status-text strong { color: var(--ink); font-weight: 500; }
+  .status-sep { color: var(--line-strong); }
+
+  .stat-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    margin-top: 56px;
+    border-top: 1px solid var(--line-strong);
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .stat {
+    flex: 1 1 160px;
+    padding: 18px 22px;
+    border-left: 1px solid var(--line);
+  }
+  .stat:first-child { border-left: none; }
+
+  .stat-value {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    font-size: 22px;
+    color: var(--brass-strong);
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    margin-top: 4px;
+    display: block;
+  }
+
+  /* ============ Section heads ============ */
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+  }
+
+  .section-head h2 { font-size: clamp(26px, 3.4vw, 34px); }
+
+  .section-num {
+    font-family: var(--font-mono);
+    color: var(--ink-muted);
+    font-size: 13px;
+  }
+
+  /* ============ Chat mockup ============ */
+  .device {
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    box-shadow: var(--shadow);
+    padding: 4px;
+  }
+
+  .device-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .device-bar .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--line-strong);
+  }
+
+  .chat { padding: 26px 22px; display: flex; flex-direction: column; gap: 14px; }
+
+  .bubble {
+    max-width: 72%;
+    padding: 11px 15px;
+    font-size: 14.5px;
+    line-height: 1.5;
+    border-radius: 2px;
+  }
+
+  .bubble.user {
+    align-self: flex-end;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+  }
+
+  .bubble.bot {
+    align-self: flex-start;
+    background: var(--bg);
+    border: 1px solid var(--brass);
+    border-left: 3px solid var(--brass);
+  }
+
+  .bubble .who {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 5px;
+  }
+
+  .bubble b { font-family: var(--font-mono); font-weight: 500; color: var(--green); }
+
+  /* ============ Ledger rows (features) ============ */
+  .ledger {
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .ledger-row {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 20px;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--line);
+    align-items: start;
+  }
+
+  .ledger-row .mark {
+    font-family: var(--font-mono);
+    color: var(--brass);
+    font-size: 13px;
+    padding-top: 3px;
+  }
+
+  .ledger-row h3 {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 17px;
+  }
+
+  .ledger-row p {
+    color: var(--ink-muted);
+    margin-top: 6px;
+    font-size: 15px;
+    max-width: 58ch;
+  }
+
+  /* ============ Security ============ */
+  .vault {
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    padding: 40px;
+  }
+
+  .vault-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 28px 36px;
+    margin-top: 8px;
+  }
+
+  .vault-item { display: flex; gap: 14px; }
+
+  .vault-item .glyph {
+    font-family: var(--font-mono);
+    color: var(--green);
+    font-size: 14px;
+    padding-top: 2px;
+    flex-shrink: 0;
+  }
+
+  .vault-item h3 { font-family: var(--font-body); font-weight: 600; font-size: 15.5px; }
+  .vault-item p { color: var(--ink-muted); font-size: 14px; margin-top: 5px; }
+
+  /* ============ Stack badges ============ */
+  .stack-group { margin-bottom: 26px; }
+  .stack-group:last-child { margin-bottom: 0; }
+
+  .stack-group-label {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .badge {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    padding: 7px 12px;
+    border: 1px solid var(--line-strong);
+    color: var(--ink);
+    background: var(--surface);
+  }
+
+  .cta-link {
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+  .cta-link:hover, .cta-link:focus-visible {
+    color: var(--brass-strong);
+    border-color: var(--brass);
+  }
+
+  /* ============ Rigor list ============ */
+  .rigor {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1px;
+    background: var(--line-strong);
+    border: 1px solid var(--line-strong);
+  }
+
+  .rigor-item {
+    background: var(--bg);
+    padding: 26px 24px;
+  }
+
+  .rigor-value {
+    font-family: var(--font-mono);
+    font-size: 26px;
+    font-weight: 500;
+    color: var(--brass-strong);
+    display: block;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rigor-label {
+    font-size: 13.5px;
+    color: var(--ink-muted);
+    margin-top: 6px;
+    display: block;
+  }
+
+  /* ============ Footer ============ */
+  footer { padding: 56px 0 72px; }
+
+  .footer-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .signature {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 17px;
+    color: var(--brass);
+  }
+
+  .footer-meta {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--ink-muted);
+  }
+
+  /* ============ Reveal-on-scroll ============ */
+  .reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+  }
+
+  /* ============ Responsive ============ */
+  @media (max-width: 640px) {
+    .spine { padding: 0 18px; }
+    section { padding: 52px 0; }
+    .ledger-row { grid-template-columns: 32px 1fr; }
+    .vault { padding: 26px; }
+    .bubble { max-width: 86%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="spine">
+
+  <section class="hero">
+    <div class="hero-inner">
+      <span class="corner tl" aria-hidden="true"></span>
+      <span class="corner br" aria-hidden="true"></span>
+      <p class="eyebrow">Un libro de cuentas — over WhatsApp</p>
+      <h1 class="wordmark">CuentasClaras</h1>
+      <p class="tagline">&ldquo;Cuentas claras, amistades largas.&rdquo;</p>
+      <p class="lede">Clear accounts, long friendships. A proportional expense ledger, run
+        entirely by texting a phone number — no app to install, no forms to fill in. Income
+        doesn't have to split 50/50: the ledger divides costs however you configure it, and
+        adjusts automatically when the numbers change.</p>
+
+      <div class="status-bar">
+        <span class="status-text"><strong>Not running right now</strong> · this page documents the build</span>
+      </div>
+
+      <div class="stat-strip">
+        <div class="stat"><span class="stat-value num">240+</span><span class="stat-label">automated tests</span></div>
+        <div class="stat"><span class="stat-value num">0</span><span class="stat-label">build warnings allowed</span></div>
+        <div class="stat"><span class="stat-value num">&lt;$1</span><span class="stat-label">AI cost / month</span></div>
+        <div class="stat"><span class="stat-value num">2FA</span><span class="stat-label">by WhatsApp code</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="section-head">
+      <h2>Talk to it like a person</h2>
+      <span class="section-num num">01 — In use</span>
+    </div>
+    <p class="lede" style="margin-bottom: 32px;">No categories to select, no amount fields to
+      tap through. A message in plain Spanish or English is enough — the split, the split rule,
+      and the confirmation come back the same way.</p>
+
+    <div class="device">
+      <div class="device-bar"><span class="dot"></span> WhatsApp — CuentasClaras</div>
+      <div class="chat">
+        <div class="bubble user">
+          <span class="who">You</span>
+          gasté 350 pesos en el súper, los dos
+        </div>
+        <div class="bubble bot">
+          <span class="who">CuentasClaras</span>
+          Listo ✅ <b>350.00 MXN</b> registrado (a3f4). Escribe 'undo a3f4' para deshacerlo.
+        </div>
+        <div class="bubble user">
+          <span class="who">You</span>
+          la renta subió a 20000, recuérdame el 15 a las 3pm
+        </div>
+        <div class="bubble bot">
+          <span class="who">CuentasClaras</span>
+          Recordatorio configurado: renta <b>$20,000.00 MXN</b>, el día 15 a las 15:00.
+          Le toca a Alex: <b>$12,000.00</b>, a Sam: <b>$8,000.00</b>.
+        </div>
+        <div class="bubble user">
+          <span class="who">You</span>
+          tacos 200 los dos, uber 85 solo yo, café 60 solo yo
+        </div>
+        <div class="bubble bot">
+          <span class="who">CuentasClaras</span>
+          ¿Confirmas estos 3 gastos?<br>
+          1. tacos <b>$200.00</b><br>
+          2. uber <b>$85.00</b><br>
+          3. café <b>$60.00</b><br>
+          Responde sí/no.
+        </div>
+        <div class="bubble user">
+          <span class="who">You</span>
+          sí
+        </div>
+        <div class="bubble bot">
+          <span class="who">CuentasClaras</span>
+          Listo ✅ <b>3 gastos</b> registrados: tacos $200.00 (b4a1) · uber $85.00 (c92e) ·
+          café $60.00 (f03d)
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="section-head">
+      <h2>What's in the ledger</h2>
+      <span class="section-num num">02 — Features</span>
+    </div>
+
+    <div class="ledger">
+      <div class="ledger-row">
+        <span class="mark num">01</span>
+        <div>
+          <h3>Natural-language capture</h3>
+          <p>Spanish and English, understood by Claude and mapped to a structured record — the
+            model never sees or touches a balance, it only extracts.</p>
+        </div>
+      </div>
+      <div class="ledger-row">
+        <span class="mark num">02</span>
+        <div>
+          <h3>Batch capture, confirmed before it's written</h3>
+          <p>List several expenses in one message — a whole receipt, a backlog from your own
+            notes — and get the parsed list echoed back first. Nothing is written until you
+            reply sí; one ambiguous item holds the whole batch rather than guessing at it.</p>
+        </div>
+      </div>
+      <div class="ledger-row">
+        <span class="mark num">03</span>
+        <div>
+          <h3>Proportional splitting</h3>
+          <p>Shared costs divide by income ratio, not evenly — recalculated automatically as a
+            raise takes effect from the next cycle, never rewriting the past.</p>
+        </div>
+      </div>
+      <div class="ledger-row">
+        <span class="mark num">04</span>
+        <div>
+          <h3>Spending goals, with rollover</h3>
+          <p>Cap discretionary spending in a bucket you describe in plain language — "outings:
+            restaurants, bars, movies." Every entry is classified against that description fresh,
+            every time, so editing it reclassifies your whole history on the next read. Some
+            goals reset each period; others bank unused cap forward for a bigger purchase later.</p>
+        </div>
+      </div>
+      <div class="ledger-row">
+        <span class="mark num">05</span>
+        <div>
+          <h3>Daily digest</h3>
+          <p>Each partner gets a same-day summary of what the other logged — visibility without
+            a notification for every single purchase.</p>
+        </div>
+      </div>
+      <div class="ledger-row">
+        <span class="mark num">06</span>
+        <div>
+          <h3>AI-coached weekly check-in</h3>
+          <p>A once-a-week, goal-focused message — congratulating a comfortable week, or naming a
+            real pattern when a goal's at or over cap, referencing an actual streak ("3 weeks
+            running under budget"). Never an invented one: commentary is grounded only in that
+            week's real entries.</p>
+        </div>
+      </div>
+      <div class="ledger-row">
+        <span class="mark num">07</span>
+        <div>
+          <h3>Monthly statements</h3>
+          <p>An xlsx and a PDF, generated and delivered as a WhatsApp document, every month,
+            automatically.</p>
+        </div>
+      </div>
+      <div class="ledger-row">
+        <span class="mark num">08</span>
+        <div>
+          <h3>Recurring payments</h3>
+          <p>Rent, a car payment — adjust the amount by chat, get reminded on a day and hour you
+            set, with the split computed fresh each time.</p>
+        </div>
+      </div>
+      <div class="ledger-row">
+        <span class="mark num">09</span>
+        <div>
+          <h3>On-demand status — no AI required</h3>
+          <p>Ask "cómo voy" any time and get today's activity, total, and balance back instantly
+            — answered entirely from the ledger itself, so it keeps working even if the model or
+            its rate limit is unavailable.</p>
+        </div>
+      </div>
+      <div class="ledger-row">
+        <span class="mark num">10</span>
+        <div>
+          <h3>Reversals, not deletions</h3>
+          <p>Every correction is a new row that voids the old one. Nothing is ever edited or
+            removed — the history stays complete and auditable.</p>
+        </div>
+      </div>
+      <div class="ledger-row">
+        <span class="mark num">11</span>
+        <div>
+          <h3>Admin dashboard</h3>
+          <p>A browser-side panel for income history, assets, spending goals, and the full
+            ledger — for the occasional, sit-down administrative moment chat isn't built for.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="section-head">
+      <h2>Guarded like it matters</h2>
+      <span class="section-num num">03 — Security</span>
+    </div>
+    <p class="lede" style="margin-bottom: 32px;">This is household income data, reachable from
+      the open internet. It's treated that way.</p>
+
+    <div class="vault">
+      <div class="vault-grid">
+        <div class="vault-item">
+          <span class="glyph">§</span>
+          <div><h3>Two-factor by WhatsApp</h3><p>A password alone isn't enough — a one-time
+            code goes to the phone of whoever is signing in, and only that phone.</p></div>
+        </div>
+        <div class="vault-item">
+          <span class="glyph">§</span>
+          <div><h3>Constant-time comparison</h3><p>Password checks run in fixed time,
+            hash-to-hash, closed against timing attacks.</p></div>
+        </div>
+        <div class="vault-item">
+          <span class="glyph">§</span>
+          <div><h3>Per-IP rate limiting</h3><p>Five login attempts, fifteen minutes, partitioned
+            per client — one person's mistakes can't lock the other out.</p></div>
+        </div>
+        <div class="vault-item">
+          <span class="glyph">§</span>
+          <div><h3>Signed webhooks</h3><p>Every inbound message is HMAC-SHA256 verified against
+            the raw body before anything else runs.</p></div>
+        </div>
+        <div class="vault-item">
+          <span class="glyph">§</span>
+          <div><h3>A closed guest list</h3><p>Two allowlisted phone numbers. Anyone else's
+            message is logged and dropped — it never reaches the model.</p></div>
+        </div>
+        <div class="vault-item">
+          <span class="glyph">§</span>
+          <div><h3>Refuses rather than guesses</h3><p>An uncovered date, an orphaned reversal,
+            a missing income period — all fail loudly instead of assuming.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="section-head">
+      <h2>Built with</h2>
+      <span class="section-num num">04 — Stack</span>
+    </div>
+
+    <div class="stack-group">
+      <span class="stack-group-label">Domain &amp; API</span>
+      <div class="badges">
+        <span class="badge">C# / .NET 8</span>
+        <span class="badge">ASP.NET Core Minimal APIs</span>
+        <span class="badge">EF Core</span>
+        <span class="badge">PostgreSQL</span>
+      </div>
+    </div>
+    <div class="stack-group">
+      <span class="stack-group-label">Intelligence &amp; messaging</span>
+      <div class="badges">
+        <span class="badge">Claude Haiku 4.5</span>
+        <span class="badge">Microsoft.Extensions.AI</span>
+        <span class="badge">WhatsApp Business Platform</span>
+      </div>
+    </div>
+    <div class="stack-group">
+      <span class="stack-group-label">Web</span>
+      <div class="badges">
+        <span class="badge">React</span>
+        <span class="badge">TypeScript</span>
+        <span class="badge">Vite</span>
+      </div>
+    </div>
+    <div class="stack-group">
+      <span class="stack-group-label">Reporting &amp; infra</span>
+      <div class="badges">
+        <span class="badge">ClosedXML</span>
+        <span class="badge">QuestPDF</span>
+        <span class="badge">Docker Compose</span>
+        <span class="badge">Caddy</span>
+        <span class="badge">Vultr Cloud Compute</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="section-head">
+      <h2>The books balance</h2>
+      <span class="section-num num">05 — Engineering</span>
+    </div>
+
+    <div class="rigor">
+      <div class="rigor-item">
+        <span class="rigor-value num">240+</span>
+        <span class="rigor-label">tests across five projects — xUnit, real Postgres via Testcontainers</span>
+      </div>
+      <div class="rigor-item">
+        <span class="rigor-value num">0</span>
+        <span class="rigor-label">warnings tolerated — TreatWarningsAsErrors, no exceptions</span>
+      </div>
+      <div class="rigor-item">
+        <span class="rigor-value num">0</span>
+        <span class="rigor-label">packages in the domain layer — the balance math trusts nothing else</span>
+      </div>
+      <div class="rigor-item">
+        <span class="rigor-value num">6</span>
+        <span class="rigor-label">forced-choice tools — one structured reply per message, never free text</span>
+      </div>
+      <div class="rigor-item">
+        <span class="rigor-value num">2</span>
+        <span class="rigor-label">firewall layers hardened by hand — host ufw, provider-level firewall group</span>
+      </div>
+      <div class="rigor-item">
+        <span class="rigor-value num">$5</span>
+        <span class="rigor-label">infrastructure cost / month in production — flat-rate VPS, no metered surprises</span>
+      </div>
+      <div class="rigor-item">
+        <span class="rigor-value num">1</span>
+        <span class="rigor-label">person, end to end — extraction prompts to network hardening</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="section-head">
+      <h2>Built to run for real.</h2>
+      <span class="section-num num">06 — Availability</span>
+    </div>
+    <p class="lede" style="margin-bottom: 32px;">This wasn't a prototype sitting in a repo. It ran in
+        production, handling real household income for real people every day, built, deployed
+        and operated end to end by one engineer. It's offline for now, and this page stays up as
+        the record of how it worked. I take on a small number of builds like this one for other
+        households; if that's you, this is what you'd get.</p>
+
+    <div class="vault">
+      <div class="vault-grid">
+        <div class="vault-item">
+          <span class="glyph">§</span>
+          <div><h3>Configurable, not fixed</h3><p>Proportional, equal, personal, or one-sided
+            splits, chosen per expense. Income ratios update from a form, take effect on the
+            next cycle, and never rewrite the past.</p></div>
+        </div>
+        <div class="vault-item">
+          <span class="glyph">§</span>
+          <div><h3>I build and run it — you just use it</h3><p>Deployment, monitoring, security
+            hardening, and every future feature are mine to own. You get a phone number to text
+            and a dashboard to check, nothing to maintain.</p></div>
+        </div>
+      </div>
+      <div class="badges" style="margin-top: 28px;">
+        <a class="badge cta-link" href="mailto:alvaro.santana23@gmail.com">Let's talk — email →</a>
+        <a class="badge cta-link" href="https://www.linkedin.com/in/alvarofsantana/" target="_blank" rel="noopener noreferrer">LinkedIn →</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-row">
+      <p class="signature">Cuentas claras, amistades largas.</p>
+      <p class="footer-meta">Built end-to-end by Alvaro Santana — 2026</p>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var els = document.querySelectorAll('.reveal');
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12 });
+    els.forEach(function (el) { io.observe(el); });
+  } else {
+    document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
+  }
+</script>
+
+</body>
+</html>

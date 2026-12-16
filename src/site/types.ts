@@ -15,6 +15,11 @@ export interface Project {
   pixelated?: boolean;
   /** Fit the whole image inside the card (for wide logos) instead of cropping it. */
   contain?: boolean;
+  /**
+   * With `contain`: fill the space around the image with this colour, edge to edge and without
+   * padding, for screenshots whose background should look continuous with the card.
+   */
+  imageBackground?: string;
   tags: string[];
   highlights?: string[];
   links: ProjectLink[];
@@ -33,24 +38,23 @@ export interface NavItem {
   devOnly?: boolean;
 }
 
-/**
- * Everything that differs between the two sites. Exactly one profile is bundled per build
- * (see the `@profile` alias in vite.config.ts), so nothing from the other profile ships.
- */
-export interface SiteProfile {
-  id: "gamedev" | "pro";
+/** One tab on the Projects page. */
+export interface WorkTab {
+  /** Used in the URL: /projects?tab=<id> */
+  id: string;
+  label: string;
+  intro?: ReactNode;
+  projects: Project[];
+}
+
+/** The site's content: everything the shared pages read. */
+export interface SiteConfig {
   name: string;
   role: string;
   homeBlurb: string;
   homeCta: { to: string; label: string };
   about: string[];
   contactLinks: ContactLink[];
-  projects: Project[];
-  projectsIntro?: ReactNode;
-  /** Small footer link to the other site. Hidden when its URL isn't configured (see .env). */
-  footerLink?: { label: string; url: string };
-  /** Extra nav entries, inserted after Projects. */
-  nav: NavItem[];
-  /** Extra <Route> elements under the layout route. */
-  routes: ReactNode;
+  /** Tabs on the Projects page, in order; the first is the default. */
+  workTabs: WorkTab[];
 }

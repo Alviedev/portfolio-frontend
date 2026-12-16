@@ -5,7 +5,7 @@ import { excerpt } from "../lib/bbcode";
 import { formatPostDate, readingTime } from "../lib/postMeta";
 import BbcodePreview from "../components/BbcodePreview";
 
-const siteUrl = import.meta.env.VITE_GAMEDEV_URL;
+const siteUrl = import.meta.env.VITE_SITE_URL;
 
 export default function SinglePost() {
   const { id } = useParams();
