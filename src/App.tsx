@@ -24,28 +24,26 @@ function lazyPage(element: ReactNode) {
 
 export default function App() {
   return (
-    <div className="bg-pico-bg text-pico-text font-mono">
-      <Router>
-        <Routes>
-          <Route path="/" element={<Layout />}>
-            <Route index element={<Home />} />
-            <Route path="about" element={<About />} />
-            <Route path="projects" element={<Projects />} />
-            <Route path="blog" element={<Blog />} />
-            <Route path="blog/:id" element={<SinglePost />} />
-            <Route path="contact" element={<Contact />} />
-            <Route path="cv" element={<CV />} />
-            {import.meta.env.DEV && (
-              <>
-                <Route path="blog/manage" element={lazyPage(<PostManager />)} />
-                <Route path="blog/manage/new" element={lazyPage(<PostEditor />)} />
-                <Route path="blog/manage/:id/edit" element={lazyPage(<PostEditor />)} />
-              </>
-            )}
-            <Route path="*" element={<NotFound />} />
-          </Route>
-        </Routes>
-      </Router>
-    </div>
+    <Router>
+      <Routes>
+        <Route path="/" element={<Layout />}>
+          <Route index element={<Home />} />
+          <Route path="about" element={<About />} />
+          <Route path="projects" element={<Projects />} />
+          <Route path="blog" element={<Blog />} />
+          <Route path="blog/:id" element={<SinglePost />} />
+          <Route path="contact" element={<Contact />} />
+          <Route path="cv" element={<CV />} />
+          {import.meta.env.DEV && (
+            <>
+              <Route path="blog/manage" element={lazyPage(<PostManager />)} />
+              <Route path="blog/manage/new" element={lazyPage(<PostEditor />)} />
+              <Route path="blog/manage/:id/edit" element={lazyPage(<PostEditor />)} />
+            </>
+          )}
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </Router>
   );
 }

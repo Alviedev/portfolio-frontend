@@ -2,13 +2,36 @@ import { useRef, type KeyboardEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import ProjectCard from "../components/ProjectCard";
+import PageHeader from "../components/PageHeader";
+import { Blob, Starburst } from "../components/Shapes";
 import { site } from "../site";
+import { useI18n } from "../i18n";
+import type { Accent } from "../site/types";
+
+const accentClasses: Record<Accent, string> = {
+  blue: "bg-cobalt text-paper",
+  red: "bg-tomato text-paper",
+  yellow: "bg-sun text-ink",
+  green: "bg-leaf text-paper",
+  pink: "bg-bubble text-ink",
+  lilac: "bg-lilac text-ink",
+};
+
+const accentVar: Record<Accent, string> = {
+  blue: "var(--color-cobalt)",
+  red: "var(--color-tomato)",
+  yellow: "var(--color-sun)",
+  green: "var(--color-leaf)",
+  pink: "var(--color-bubble)",
+  lilac: "var(--color-lilac)",
+};
 
 export default function Projects() {
+  const { t, tr } = useI18n();
   const tabs = site.workTabs;
   const [searchParams, setSearchParams] = useSearchParams();
   // The tab lives in the URL (/projects?tab=games) so it can be linked to directly.
-  const active = tabs.find((t) => t.id === searchParams.get("tab")) ?? tabs[0];
+  const active = tabs.find((tab) => tab.id === searchParams.get("tab")) ?? tabs[0];
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   function select(index: number) {
@@ -32,54 +55,74 @@ export default function Projects() {
     select(next);
   }
 
-  const { projects, intro } = active;
-  // A single project gets the full width instead of half a grid.
-  const gridClass =
-    projects.length > 1 ? "grid grid-cols-1 sm:grid-cols-2 gap-8" : "max-w-3xl mx-auto";
-
   return (
-    <div className="max-w-6xl mx-auto py-16 px-4">
+    <>
       <Helmet>
-        <title>{`Projects | ${site.name}`}</title>
+        <title>{`${t("projects.title")} | ${site.name}`}</title>
       </Helmet>
-      <h1 className="text-4xl font-bold text-center mb-8 text-pico-header-text">My Projects</h1>
+      <PageHeader
+        title={t("projects.title")}
+        subtitle={t("projects.subtitle")}
+        color={accentVar[active.accent]}
+        decoration={
+          <div className="relative h-28 w-28">
+            <Blob seed={8} fill="var(--color-sun)" className="absolute inset-0 h-full w-full" />
+            <Starburst seed={3} spikes={7} fill={accentVar[active.accent]} className="absolute inset-6 h-16 w-16" />
+          </div>
+        }
+      />
 
-      <div role="tablist" aria-label="Kind of work" className="flex justify-center gap-3 mb-8" onKeyDown={onKeyDown}>
-        {tabs.map((tab, i) => {
-          const selected = tab === active;
-          return (
-            <button
-              key={tab.id}
-              ref={(el) => {
-                tabRefs.current[i] = el;
-              }}
-              type="button"
-              role="tab"
-              id={`tab-${tab.id}`}
-              aria-selected={selected}
-              aria-controls={`panel-${tab.id}`}
-              tabIndex={selected ? 0 : -1}
-              onClick={() => select(i)}
-              className={`px-5 py-2 rounded border uppercase tracking-wider text-sm transition-colors ${
-                selected
-                  ? "bg-pico-header border-pico-header text-pico-header-text"
-                  : "border-pico-text/50 text-pico-text hover:border-pico-header-text hover:text-pico-header-text"
-              }`}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div
+          role="tablist"
+          aria-label={t("projects.tabsLabel")}
+          className="inline-flex gap-1 rounded-full border-[2.5px] border-ink bg-paper p-1 shadow-sticker-sm"
+          onKeyDown={onKeyDown}
+        >
+          {tabs.map((tab, i) => {
+            const selected = tab === active;
+            return (
+              <button
+                key={tab.id}
+                ref={(el) => {
+                  tabRefs.current[i] = el;
+                }}
+                type="button"
+                role="tab"
+                id={`tab-${tab.id}`}
+                aria-selected={selected}
+                aria-controls={`panel-${tab.id}`}
+                tabIndex={selected ? 0 : -1}
+                onClick={() => select(i)}
+                className={`rounded-full px-5 py-2 text-lg font-bold transition-colors ${
+                  selected ? accentClasses[tab.accent] : "text-ink hover:bg-sand"
+                }`}
+              >
+                {tr(tab.label)}
+                <span className={`ml-2 text-sm ${selected ? "opacity-80" : "text-ink-soft"}`}>{tab.projects.length}</span>
+              </button>
+            );
+          })}
+        </div>
 
-      <div role="tabpanel" id={`panel-${active.id}`} aria-labelledby={`tab-${active.id}`}>
-        {intro && <p className="text-center text-pico-text mb-10">{intro}</p>}
-        <div className={`${gridClass} ${intro ? "" : "mt-10"}`}>
-          {projects.map((project) => (
-            <ProjectCard key={project.id} {...project} />
-          ))}
+        <div role="tabpanel" id={`panel-${active.id}`} aria-labelledby={`tab-${active.id}`} tabIndex={0} className="mt-8 rounded-3xl">
+          {active.intro && (
+            <p className="mb-8 text-lg text-ink-soft">
+              {tr(active.intro)}{" "}
+              {active.introLink && (
+                <a href={active.introLink.url} target="_blank" rel="noopener noreferrer" className="link">
+                  {tr(active.introLink.label)}
+                </a>
+              )}
+            </p>
+          )}
+          <div key={active.id} className="page-in grid grid-cols-1 gap-8 md:grid-cols-2">
+            {active.projects.map((project) => (
+              <ProjectCard key={project.id} project={project} accent={active.accent} />
+            ))}
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }

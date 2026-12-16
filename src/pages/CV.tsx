@@ -1,29 +1,39 @@
 import { Helmet } from "react-helmet-async";
 import cvUrl from "../assets/cv_Alvaro.pdf";
 import { site } from "../site";
+import { useI18n } from "../i18n";
+import PageHeader from "../components/PageHeader";
+import { HalfMoon } from "../components/Shapes";
 
 export default function CV() {
+  const { t, lang } = useI18n();
+
   return (
-    <div className="text-center py-16">
+    <>
       <Helmet>
         <title>{`CV | ${site.name}`}</title>
       </Helmet>
-      <h1 className="text-4xl font-bold text-pico-header-text mb-4">My CV</h1>
-      <p className="text-lg text-pico-text mb-6">Click to download.</p>
-      <a
-        href={cvUrl}
-        download="Alvaro_Santana_CV.pdf"
-        className="bg-pico-header text-pico-header-text px-6 py-3 rounded-lg font-semibold hover:opacity-80 transition"
-      >
-        Download CV
-      </a>
-
-      <iframe
-        src={cvUrl}
-        className="mt-8 mx-auto w-full max-w-4xl"
-        style={{ height: "90vh" }}
-        title="Alvaro Santana CV"
+      <PageHeader
+        title={t("cv.title")}
+        subtitle={
+          <>
+            {t("cv.subtitle")} {lang === "es" && t("cv.inEnglish")}
+          </>
+        }
+        color="var(--color-cobalt)"
+        decoration={<HalfMoon fill="var(--color-leaf)" className="h-16 w-28 -rotate-12" />}
       />
-    </div>
+
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <a href={cvUrl} download="Alvaro_Santana_CV.pdf" className="btn btn-cobalt text-lg">
+          ↓ {t("cv.download")}
+        </a>
+
+        {/* PDFs in iframes are unreliable on phones, so the preview is for larger screens only. */}
+        <div className="sticker mt-8 hidden overflow-hidden md:block">
+          <iframe src={cvUrl} className="block h-[85vh] w-full bg-paper" title={t("cv.viewerLabel")} />
+        </div>
+      </div>
+    </>
   );
 }

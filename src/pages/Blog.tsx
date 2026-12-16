@@ -1,54 +1,70 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import BlogFilters from "../components/BlogFilters";
+import BlogFilters, { ALL } from "../components/BlogFilters";
+import PageHeader from "../components/PageHeader";
+import { Flower, Starburst } from "../components/Shapes";
 import { blogPosts, categories } from "../data/posts";
 import { excerpt } from "../lib/bbcode";
-import { formatPostDate, readingTime } from "../lib/postMeta";
+import { formatPostDate, readingMinutes } from "../lib/postMeta";
+import { useI18n } from "../i18n";
+import { site } from "../site";
+
+const flowerColors = ["var(--color-bubble)", "var(--color-lilac)", "var(--color-sun)", "var(--color-leaf)"];
 
 export default function Blog() {
-  const [activeFilter, setActiveFilter] = useState<string>("All");
+  const { t, locale } = useI18n();
+  const [activeFilter, setActiveFilter] = useState<string>(ALL);
 
   const filteredPosts =
-    activeFilter === "All"
-      ? blogPosts
-      : blogPosts.filter((post) => post.category === activeFilter);
+    activeFilter === ALL ? blogPosts : blogPosts.filter((post) => post.category === activeFilter);
 
   return (
-    <div className="max-w-3xl mx-auto py-16">
+    <>
       <Helmet>
-        <title>Blog | Alvaro Santana</title>
+        <title>{`${t("blog.title")} | ${site.name}`}</title>
       </Helmet>
-      <h1 className="text-4xl font-bold text-center mb-8 text-pico-header-text">Blog</h1>
-      {categories.length > 1 && (
-        <BlogFilters activeFilter={activeFilter} setActiveFilter={setActiveFilter} />
-      )}
-      <div className="space-y-6">
-        {filteredPosts.map((post) => (
-          <Link
-            key={post.id}
-            to={`/blog/${post.id}`}
-            className="group block p-6 border border-pico-text/30 rounded-lg hover:border-pico-header hover:bg-black/10 transition-colors"
-          >
-            <h2 className="text-2xl font-bold text-pico-header-text group-hover:text-pico-header transition-colors">
-              {post.title}
-            </h2>
-            <div className="text-sm text-pico-text mt-2 mb-4">
-              <time dateTime={post.date}>{formatPostDate(post.date)}</time> · {post.category} ·{" "}
-              {readingTime(post.content)}
-            </div>
-            <p className="post-body !text-base text-pico-header-text/90">
-              {excerpt(post.content, 220)}
-            </p>
-            <span className="inline-block mt-4 text-sm text-[#29adff] group-hover:underline">
-              Read more →
-            </span>
-          </Link>
-        ))}
-        {filteredPosts.length === 0 && (
-          <p className="text-center text-pico-text">No posts yet.</p>
-        )}
+      <PageHeader
+        title={t("blog.title")}
+        subtitle={t("blog.subtitle")}
+        color="var(--color-leaf)"
+        decoration={<Starburst seed={17} spikes={9} fill="var(--color-lilac)" className="h-24 w-24 -rotate-6" />}
+      />
+
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="max-w-4xl">
+          {categories.length > 1 && <BlogFilters activeFilter={activeFilter} setActiveFilter={setActiveFilter} />}
+          <div className="space-y-8">
+            {filteredPosts.map((post, i) => (
+              <Link
+                key={post.id}
+                to={`/blog/${post.id}`}
+                className="sticker sticker-lift group grid gap-4 p-6 sm:grid-cols-[4.5rem_1fr] sm:p-8"
+              >
+                <Flower
+                  seed={i + 2}
+                  fill={flowerColors[i % flowerColors.length]}
+                  className="hidden h-16 w-16 sm:block"
+                  aria-hidden="true"
+                />
+                <div>
+                  <p className="text-sm font-semibold text-ink-soft">
+                    <time dateTime={post.date}>{formatPostDate(post.date, locale)}</time> · {post.category} ·{" "}
+                    {readingMinutes(post.content)} {t("blog.minRead")}
+                    {locale.startsWith("es") && <span className="chip ml-2 align-middle">EN</span>}
+                  </p>
+                  <h2 className="mt-2 text-3xl font-extrabold leading-tight group-hover:underline group-hover:decoration-wavy group-hover:decoration-2 group-hover:underline-offset-4">
+                    {post.title}
+                  </h2>
+                  <p className="mt-3 leading-relaxed text-ink-soft">{excerpt(post.content, 220)}</p>
+                  <span className="link mt-4 inline-block">{t("blog.readMore")} →</span>
+                </div>
+              </Link>
+            ))}
+            {filteredPosts.length === 0 && <p className="text-ink-soft">{t("blog.empty")}</p>}
+          </div>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

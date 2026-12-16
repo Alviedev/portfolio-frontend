@@ -1,4 +1,7 @@
 import { categories as postCategories } from "../data/posts";
+import { useI18n } from "../i18n";
+
+export const ALL = "__all__";
 
 interface BlogFiltersProps {
   activeFilter: string;
@@ -6,10 +9,11 @@ interface BlogFiltersProps {
 }
 
 export default function BlogFilters({ activeFilter, setActiveFilter }: BlogFiltersProps) {
-  const categories = ["All", ...postCategories];
+  const { t } = useI18n();
+  const categories = [ALL, ...postCategories];
 
   return (
-    <div className="flex flex-wrap justify-center gap-3 mb-10">
+    <div className="mb-10 flex flex-wrap gap-2">
       {categories.map((cat) => {
         const active = activeFilter === cat;
         return (
@@ -18,13 +22,11 @@ export default function BlogFilters({ activeFilter, setActiveFilter }: BlogFilte
             type="button"
             aria-pressed={active}
             onClick={() => setActiveFilter(cat)}
-            className={`px-4 py-1.5 rounded border text-sm transition-colors ${
-              active
-                ? "bg-pico-header border-pico-header text-pico-header-text"
-                : "border-pico-text/50 text-pico-text hover:border-pico-header-text hover:text-pico-header-text"
+            className={`rounded-full border-2 border-ink px-4 py-1.5 text-sm font-bold transition-colors ${
+              active ? "bg-ink text-paper" : "bg-paper text-ink hover:bg-sand"
             }`}
           >
-            {cat}
+            {cat === ALL ? t("blog.all") : cat}
           </button>
         );
       })}

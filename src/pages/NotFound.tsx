@@ -1,16 +1,25 @@
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
+import { useI18n } from "../i18n";
+import { Blob, Mascot } from "../components/Shapes";
 
 export default function NotFound() {
+  const { t } = useI18n();
   return (
-    <div className="text-center py-20">
+    <div className="mx-auto max-w-xl px-4 py-20 text-center">
       <Helmet>
-        <title>Page not found</title>
+        <title>404</title>
+        <meta name="robots" content="noindex" />
       </Helmet>
-      <h1 className="text-4xl font-bold text-pico-header-text mb-4">404</h1>
-      <p className="text-lg text-pico-text mb-8">There's nothing at this address.</p>
-      <Link to="/" className="text-[#29adff] hover:underline">
-        ← Back home
+      <div className="relative mx-auto h-52 w-52" aria-hidden="true">
+        <Blob seed={44} fill="var(--color-bubble)" className="absolute inset-0 h-full w-full" />
+        <Mascot mood="oops" className="absolute inset-[14%] h-[72%] w-[72%] -rotate-12" />
+      </div>
+      <p className="hand mt-4 text-5xl text-tomato">404</p>
+      <h1 className="mt-2 text-4xl font-extrabold">{t("notFound.title")}</h1>
+      <p className="mt-4 text-lg text-ink-soft">{t("notFound.body")}</p>
+      <Link to="/" className="btn btn-sun mt-8 text-lg">
+        ← {t("notFound.home")}
       </Link>
     </div>
   );

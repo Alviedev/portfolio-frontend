@@ -151,7 +151,7 @@ export default function PostEditor() {
   }
 
   const inputClass =
-    "w-full p-2 rounded border border-pico-text/40 bg-pico-input-bg text-pico-bg placeholder:text-pico-bg/50";
+    "w-full p-2 rounded-lg border-2 border-ink bg-paper text-ink placeholder:text-ink-soft/60";
 
   async function handleCopy() {
     const record: BlogPost = {

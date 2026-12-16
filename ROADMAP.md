@@ -7,7 +7,11 @@ sites; that's dropped.)
 ## Where things stand
 
 - **Live:** `alvie.dev`, deployed from `main` by the Cloudflare Pages project `personal-site`.
-- **Done on 2026-12-16:** one site with Software / Games tabs on Projects; 0 `npm audit`
+- **Redesign done on 2026-12-16:** a new look from the "AlvieBranding" Pinterest board (warm
+  paper, bold primaries, sticker cards, hand-drawn shapes, a sun mascot), English and Spanish with
+  browser detection, contrast fixes, reduced motion, focus styles, current page in the nav, email
+  on Contact, and the CV preview hidden on phones. Most of Phase 2 below is covered.
+- **Also done on 2026-12-16:** one site with Software / Games tabs on Projects; 0 `npm audit`
   findings; unused packages removed; proper favicon; Norterrestres image 864 KB → 29 KB; leftover
   files and the WIP `/scene` route removed; titles on every page; a meta description.
 
@@ -40,6 +44,8 @@ The other options:
 Tasks:
 - [ ] Spike: get framework mode building and pre-rendering every route, including blog posts
       and both Projects tabs. If it fights the setup, fall back to the Playwright crawl.
+- [ ] Spanish pages at their own URLs (`/es/...`) with `hreflang` links, so search engines index
+      both languages. Today the language is chosen in the browser, so crawlers only see English.
 - [ ] Turn routes into `routes.ts`. Consider `/projects/software` and `/projects/games` as real
       routes instead of `?tab=`, so each tab gets its own pre-rendered page and link preview.
 - [ ] `meta()` for every route: title, description, canonical, `og:*`, `twitter:card`.
@@ -124,4 +130,4 @@ The contrast fix and the email link are small, so do them any time.
    Astro.
 2. **How the two kinds of work look:** one theme throughout, or a calmer style for software work
    and PICO-8 for games.
-3. **Spanish:** yes or no.
+3. ~~Spanish~~: done.

@@ -1,40 +1,114 @@
-import { Link } from "react-router-dom";
-import PageTransition from "./PageTransition";
+import { useEffect } from "react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
 import { site } from "../site";
-import type { NavItem } from "../site/types";
+import { useI18n, type Lang } from "../i18n";
+import type { UiKey } from "../i18n/ui";
+import { Mascot, Stripes } from "./Shapes";
+
+interface NavItem {
+  to: string;
+  key: UiKey;
+  /** Rendered with the dashed "dev tool" style. */
+  devOnly?: boolean;
+  end?: boolean;
+}
 
 const navItems: NavItem[] = [
-  { to: "/", label: "Home" },
-  { to: "/about", label: "About" },
-  { to: "/projects", label: "Projects" },
-  { to: "/blog", label: "Blog" },
-  ...(import.meta.env.DEV ? [{ to: "/blog/manage", label: "Manage", devOnly: true }] : []),
-  { to: "/cv", label: "CV" },
-  { to: "/contact", label: "Contact" },
+  { to: "/", key: "nav.home", end: true },
+  { to: "/about", key: "nav.about" },
+  { to: "/projects", key: "nav.projects" },
+  // In dev, "Manage" lives under /blog, so only highlight Blog on exactly /blog there.
+  { to: "/blog", key: "nav.blog", end: import.meta.env.DEV },
+  ...(import.meta.env.DEV ? [{ to: "/blog/manage", key: "nav.manage" as const, devOnly: true }] : []),
+  { to: "/cv", key: "nav.cv" },
+  { to: "/contact", key: "nav.contact" },
 ];
 
-export default function Layout() {
+const descriptions = {
+  en: "Alvaro Santana: software engineer with 5+ years of full-stack web work, and a game developer who makes small games in Godot and PICO-8.",
+  es: "Alvaro Santana: ingeniero de software con más de 5 años de experiencia full-stack, y desarrollador de videojuegos pequeños en Godot y PICO-8.",
+};
+
+function LanguageSwitch() {
+  const { lang, setLang, t } = useI18n();
+  const options: { value: Lang; label: string }[] = [
+    { value: "en", label: "EN" },
+    { value: "es", label: "ES" },
+  ];
   return (
-    <div className="flex flex-col w-full min-h-screen">
-      <header className="w-full bg-pico-header text-pico-header-text p-4">
-        <div className="max-w-7xl mx-auto flex flex-col items-center gap-4 sm:flex-row sm:justify-between">
-          <Link to="/" className="text-2xl font-bold tracking-widest uppercase">
-            {site.name}
+    <div role="group" aria-label={t("lang.label")} className="flex rounded-full border-[2.5px] border-ink bg-paper p-0.5 shadow-sticker-sm">
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          lang={o.value}
+          aria-pressed={lang === o.value}
+          onClick={() => setLang(o.value)}
+          className={`rounded-full px-2.5 py-0.5 text-sm font-bold transition-colors ${
+            lang === o.value ? "bg-ink text-paper" : "text-ink hover:bg-sand"
+          }`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export default function Layout() {
+  const { t, lang } = useI18n();
+  const { pathname } = useLocation();
+
+  // New page starts at the top (otherwise opening a post keeps the list's scroll offset).
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      <Helmet htmlAttributes={{ lang }}>
+        <title>{`${site.name} | ${lang === "es" ? "Software y videojuegos" : "Software & games"}`}</title>
+        <meta name="description" content={descriptions[lang]} />
+      </Helmet>
+
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 btn btn-sun"
+      >
+        {t("nav.skip")}
+      </a>
+
+      <header className="border-b-[2.5px] border-ink bg-cream">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
+          <Link to="/" className="group flex items-center gap-2.5" aria-label={`${site.name}, ${t("nav.home")}`}>
+            <Mascot className="h-10 w-10 transition-transform duration-300 group-hover:rotate-[20deg]" />
+            <span className="font-display text-xl font-extrabold tracking-tight">{site.name}</span>
           </Link>
-          <nav>
-            <ul className="flex flex-wrap justify-center gap-4 uppercase tracking-wider text-sm">
+
+          <div className="order-2 sm:order-3">
+            <LanguageSwitch />
+          </div>
+
+          <nav aria-label={t("nav.label")} className="order-3 -mx-4 w-[calc(100%+2rem)] overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:order-2 sm:mx-0 sm:ml-auto sm:w-auto sm:px-0">
+            <ul className="flex items-center gap-1.5 whitespace-nowrap py-1">
               {navItems.map((item) => (
                 <li key={item.to}>
-                  <Link
+                  <NavLink
                     to={item.to}
-                    className={
-                      item.devOnly
-                        ? "hover:bg-pico-header-text hover:text-pico-header transition-colors border border-dashed border-pico-header-text px-2 py-0.5 rounded"
-                        : "hover:opacity-70 transition-opacity"
+                    end={item.end}
+                    className={({ isActive }) =>
+                      `block rounded-full border-2 px-3 py-1 text-[0.95rem] font-semibold transition-colors ${
+                        item.devOnly
+                          ? "border-dashed border-ink/60 text-ink-soft hover:border-ink hover:text-ink"
+                          : isActive
+                            ? "border-ink bg-sun text-ink"
+                            : "border-transparent text-ink hover:border-ink"
+                      }`
                     }
                   >
-                    {item.label}
-                  </Link>
+                    {t(item.key)}
+                  </NavLink>
                 </li>
               ))}
             </ul>
@@ -42,14 +116,38 @@ export default function Layout() {
         </div>
       </header>
 
-      <main className="flex-grow">
-        <div className="container mx-auto p-6">
-          <PageTransition />
+      <main id="main" className="flex-grow">
+        <div key={pathname} className="page-in">
+          <Outlet />
         </div>
       </main>
 
-      <footer className="w-full bg-pico-header text-pico-header-text text-center p-4 text-sm tracking-widest uppercase">
-        © {new Date().getFullYear()} {site.name}
+      <footer className="mt-16 bg-cream">
+        <Stripes />
+        <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-4 py-8 text-center sm:flex-row sm:justify-between sm:text-left">
+          <div className="flex items-center gap-3">
+            <Mascot mood="wink" className="h-9 w-9" />
+            <p className="text-sm text-ink-soft">
+              <span className="hand text-xl text-ink">{t("footer.made")}</span>
+              <br />© {new Date().getFullYear()} {site.name}
+            </p>
+          </div>
+          <ul className="flex items-center gap-2">
+            {site.contactLinks.map(({ label, url, icon: Icon }) => (
+              <li key={url}>
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className="grid h-10 w-10 place-items-center rounded-full border-2 border-ink bg-paper transition-colors hover:bg-sun"
+                >
+                  <Icon className="text-lg" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </footer>
     </div>
   );

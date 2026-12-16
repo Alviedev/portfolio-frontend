@@ -1,27 +1,24 @@
-import type { ReactNode } from "react";
 import type { IconType } from "react-icons";
+import type { Text } from "../i18n";
 
 export interface ProjectLink {
-  label: string;
+  label: Text;
   url: string;
 }
 
 export interface Project {
   id: string;
-  title: string;
-  description: string;
+  title: Text;
+  description: Text;
   imageUrl?: string;
   /** Use nearest-neighbour scaling for small pixel-art images. */
   pixelated?: boolean;
-  /** Fit the whole image inside the card (for wide logos) instead of cropping it. */
+  /** Fit the whole image inside the card (for logos and screenshots) instead of cropping it. */
   contain?: boolean;
-  /**
-   * With `contain`: fill the space around the image with this colour, edge to edge and without
-   * padding, for screenshots whose background should look continuous with the card.
-   */
+  /** With `contain`: the colour around the image, so it blends into the frame. */
   imageBackground?: string;
-  tags: string[];
-  highlights?: string[];
+  tags: Text[];
+  highlights?: Text[];
   links: ProjectLink[];
 }
 
@@ -31,30 +28,36 @@ export interface ContactLink {
   icon: IconType;
 }
 
-export interface NavItem {
-  to: string;
-  label: string;
-  /** Rendered with the dashed "dev tool" style. */
-  devOnly?: boolean;
-}
+export type Accent = "blue" | "red" | "yellow" | "green" | "pink" | "lilac";
 
 /** One tab on the Projects page. */
 export interface WorkTab {
   /** Used in the URL: /projects?tab=<id> */
   id: string;
-  label: string;
-  intro?: ReactNode;
+  label: Text;
+  accent: Accent;
+  intro?: Text;
+  introLink?: ProjectLink;
   projects: Project[];
+}
+
+export interface Fact {
+  label: "about.based" | "about.work" | "about.stack" | "about.engines" | "about.community";
+  value: Text;
 }
 
 /** The site's content: everything the shared pages read. */
 export interface SiteConfig {
   name: string;
-  role: string;
-  homeBlurb: string;
-  homeCta: { to: string; label: string };
-  about: string[];
+  shortName: string;
+  email: string;
+  role: Text;
+  homeBlurb: Text;
+  about: Text[];
+  facts: Fact[];
   contactLinks: ContactLink[];
   /** Tabs on the Projects page, in order; the first is the default. */
   workTabs: WorkTab[];
+  /** Shown on the home page under each side. */
+  featured: { software: string; games: string };
 }
