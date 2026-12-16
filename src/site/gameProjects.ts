@@ -15,8 +15,8 @@ export const gameProjects: Project[] = [
     id: "encontrol",
     title: "EnControl",
     description: {
-      en: "Co-founded the largest game developer community in Nuevo León, Mexico, focused on networking, collaborating and teaching. I designed and built its website, encontrol.dev, on my own.",
-      es: "Cofundé la comunidad de desarrolladores de videojuegos más grande de Nuevo León, enfocada en hacer red, colaborar y enseñar. Diseñé y construí su sitio, encontrol.dev, yo solo.",
+      en: "Co-founded the largest game developer community in Nuevo León, Mexico, with 500+ members, focused on networking, collaborating and teaching. I designed and built its website, encontrol.dev, on my own.",
+      es: "Cofundé la comunidad de desarrolladores de videojuegos más grande de Nuevo León, con más de 500 miembros, enfocada en hacer red, colaborar y enseñar. Diseñé y construí su sitio, encontrol.dev, yo solo.",
     },
     imageUrl: encontrolLogo,
     contain: true,

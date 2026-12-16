@@ -42,6 +42,7 @@ export const ui = {
   "about.based": { en: "Based in", es: "Vivo en" },
   "about.work": { en: "Day job", es: "Trabajo" },
   "about.stack": { en: "Usual stack", es: "Stack habitual" },
+  "about.studied": { en: "Studied", es: "Estudié" },
   "about.engines": { en: "Game engines", es: "Motores de juego" },
   "about.community": { en: "Community", es: "Comunidad" },
   "about.scribble": { en: "that's me!", es: "¡ese soy yo!" },

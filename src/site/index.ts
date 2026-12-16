@@ -19,30 +19,35 @@ export const site: SiteConfig = {
   about: [
     { en: "I act cool, might be cool too.", es: "Me hago el cool, a lo mejor sí lo soy." },
     {
-      en: "I'm a software engineer with 5+ years of experience building enterprise web applications for clients across the U.S. and Latin America, currently at Globant.",
-      es: "Soy ingeniero de software con más de 5 años de experiencia construyendo aplicaciones web empresariales para clientes en EE. UU. y Latinoamérica; actualmente estoy en Globant.",
+      en: "I'm a software engineer with 5+ years of experience building production apps for enterprise clients across the U.S. and Latin America. I'm currently a Senior Software Engineering Consultant at Simpat Tech, after five years at Globant and a year at The Blue People.",
+      es: "Soy ingeniero de software con más de 5 años de experiencia construyendo aplicaciones en producción para clientes empresariales en EE. UU. y Latinoamérica. Hoy soy Senior Software Engineering Consultant en Simpat Tech, después de cinco años en Globant y uno en The Blue People.",
     },
     {
-      en: "Most of my work is full-stack: React and Angular frontends, Node.js and C# (.NET) backends, SQL and NoSQL databases, with CI/CD and automated testing as part of how I ship.",
-      es: "Casi todo mi trabajo es full-stack: frontends en React y Angular, backends en Node.js y C# (.NET), bases de datos SQL y NoSQL, con CI/CD y pruebas automatizadas como parte de cómo entrego.",
+      en: "Most of my work is full-stack: React and Angular frontends, Node.js and C# (.NET) backends, SQL and NoSQL databases, with CI/CD and automated testing as part of how I ship. I studied Computer Science at Tec de Monterrey, with a focus on data science and machine learning.",
+      es: "Casi todo mi trabajo es full-stack: frontends en React y Angular, backends en Node.js y C# (.NET), bases de datos SQL y NoSQL, con CI/CD y pruebas automatizadas como parte de cómo entrego. Estudié Ingeniería en Ciencias Computacionales en el Tec de Monterrey, con enfoque en ciencia de datos y machine learning.",
     },
     {
-      en: "On my own time I build production software with AI in the loop, designing each system so the model does what it's good at and deterministic, well-tested code does the rest.",
-      es: "En mi tiempo libre construyo software en producción con IA integrada, diseñando cada sistema para que el modelo haga lo que hace bien y el código determinista y bien probado haga el resto.",
+      en: "Some results I'm proud of: onboarding and ticket signup flows for Disney Parks that helped drive a 20% increase in user acquisition, and newsletter and event platforms for W.L. Gore where signups doubled, alongside new CI/CD pipelines and test automation.",
+      es: "Algunos resultados de los que estoy orgulloso: flujos de registro y compra de boletos para Disney Parks que ayudaron a aumentar 20% la adquisición de usuarios, y plataformas de newsletter y eventos para W.L. Gore donde los registros se duplicaron, junto con nuevos pipelines de CI/CD y pruebas automatizadas.",
+    },
+    {
+      en: "AI is part of how I work now, with tools like Claude Code and Cursor for prototyping, debugging and docs. On my own time I build production software with AI in the loop, designing each system so the model does what it's good at and deterministic, well-tested code does the rest.",
+      es: "La IA ya es parte de cómo trabajo, con herramientas como Claude Code y Cursor para prototipar, depurar y documentar. En mi tiempo libre construyo software en producción con IA integrada, diseñando cada sistema para que el modelo haga lo que hace bien y el código determinista y bien probado haga el resto.",
     },
     {
       en: "I also make games as a hobbyist, mostly in Godot and PICO-8, and usually for game jams with friends: ShroomJam, Global Game Jam, 48ToPlay.",
       es: "También hago videojuegos por gusto, sobre todo en Godot y PICO-8, y casi siempre para game jams con amigos: ShroomJam, Global Game Jam, 48ToPlay.",
     },
     {
-      en: "And I co-founded EnControl, the largest game developer community in Nuevo León, Mexico, where we run meetups, weekly coworking sessions and booths at local events.",
-      es: "Y cofundé EnControl, la comunidad de desarrolladores de videojuegos más grande de Nuevo León, donde organizamos meetups, sesiones de coworking cada semana y stands en eventos locales.",
+      en: "And I co-founded EnControl, the largest game developer community in Nuevo León, Mexico, now 500+ members strong, where we run meetups, weekly coworking sessions and booths at local events.",
+      es: "Y cofundé EnControl, la comunidad de desarrolladores de videojuegos más grande de Nuevo León, con más de 500 miembros, donde organizamos meetups, sesiones de coworking cada semana y stands en eventos locales.",
     },
   ],
   facts: [
     { label: "about.based", value: { en: "Monterrey, Mexico", es: "Monterrey, México" } },
-    { label: "about.work", value: { en: "Software engineer at Globant", es: "Ingeniero de software en Globant" } },
+    { label: "about.work", value: { en: "Senior Software Engineering Consultant at Simpat Tech", es: "Senior Software Engineering Consultant en Simpat Tech" } },
     { label: "about.stack", value: "React · Angular · Node.js · C# / .NET · SQL" },
+    { label: "about.studied", value: { en: "Computer Science, Tec de Monterrey", es: "Ciencias Computacionales, Tec de Monterrey" } },
     { label: "about.engines", value: "Godot · PICO-8" },
     { label: "about.community", value: { en: "Co-founder of EnControl", es: "Cofundador de EnControl" } },
   ],

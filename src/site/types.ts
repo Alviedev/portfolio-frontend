@@ -42,7 +42,7 @@ export interface WorkTab {
 }
 
 export interface Fact {
-  label: "about.based" | "about.work" | "about.stack" | "about.engines" | "about.community";
+  label: "about.based" | "about.work" | "about.stack" | "about.studied" | "about.engines" | "about.community";
   value: Text;
 }
 
