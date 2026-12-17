@@ -26,15 +26,18 @@ function pages(dir, url = "/") {
 const english = pages(to).filter((p) => p !== "/es" && !p.startsWith("/es/"));
 const spanish = (p) => (p === "/" ? "/es" : `/es${p}`);
 
+// Cloudflare Pages serves each page at its folder URL (/about/) and redirects /about there.
+const url = (p) => SITE_URL + (p.endsWith("/") ? p : `${p}/`);
+
 const urls = english
   .sort()
   .flatMap((p) => [p, spanish(p)].map((loc) => ({ loc, en: p, es: spanish(p) })))
   .map(
     ({ loc, en, es }) => `  <url>
-    <loc>${SITE_URL}${loc}</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="${SITE_URL}${en}"/>
-    <xhtml:link rel="alternate" hreflang="es" href="${SITE_URL}${es}"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE_URL}${en}"/>
+    <loc>${url(loc)}</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="${url(en)}"/>
+    <xhtml:link rel="alternate" hreflang="es" href="${url(es)}"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="${url(en)}"/>
   </url>`,
   );
 

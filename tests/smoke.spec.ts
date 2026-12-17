@@ -3,6 +3,8 @@ import { allPaths } from "../react-router.config";
 
 const SITE_URL = "https://alvie.dev";
 const isSpanish = (p: string) => p === "/es" || p.startsWith("/es/");
+/** The URL Cloudflare serves a page at: its folder, with a trailing slash. */
+const slash = (p: string) => (p.endsWith("/") ? p : `${p}/`);
 
 /** Collects everything that went wrong while a page was open: script errors, console errors
  *  (which include Content-Security-Policy violations) and failed requests to this site. */
@@ -24,7 +26,8 @@ function watchForProblems(page: Page) {
 for (const path of allPaths) {
   test(`page ${path}`, async ({ page, request }) => {
     // The HTML arrives with the content already in it, before any JavaScript runs.
-    const raw = await request.get(path);
+    // The slash URL is the page itself; the bare URL redirects there, as on Cloudflare.
+    const raw = await request.get(slash(path), { maxRedirects: 0 });
     expect(raw.status()).toBe(200);
     const html = await raw.text();
     expect(html, "pre-rendered <h1>").toMatch(/<h1[\s>]/);
@@ -42,7 +45,13 @@ for (const path of allPaths) {
 
     const description = await page.locator('meta[name="description"]').getAttribute("content");
     expect(description?.length ?? 0, "description length").toBeGreaterThan(50);
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", SITE_URL + path);
+    // Canonical, hreflang and og:url all name the URL that answers 200, not one that redirects.
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", SITE_URL + slash(path));
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", SITE_URL + slash(path));
+    for (const link of await page.locator('link[rel="alternate"]').all()) {
+      const href = new URL((await link.getAttribute("href"))!).pathname;
+      expect((await request.get(href, { maxRedirects: 0 })).status(), `hreflang ${href}`).toBe(200);
+    }
     await expect(page.locator('link[rel="alternate"][hreflang="es"]')).toHaveCount(1);
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /^https:\/\/alvie\.dev\/og\/.+\.png$/);
 
@@ -57,7 +66,7 @@ for (const path of allPaths) {
 test("preview images exist for every page", async ({ page, request }) => {
   const images = new Set<string>();
   for (const path of allPaths) {
-    const html = await (await request.get(path)).text();
+    const html = await (await request.get(slash(path))).text();
     const match = html.match(/property="og:image" content="https:\/\/alvie\.dev([^"]+)"/);
     expect(match, `og:image on ${path}`).not.toBeNull();
     images.add(match![1]);
@@ -82,10 +91,10 @@ test("unknown URLs get a real 404 with the game", async ({ page }) => {
 test("the language switch moves between /about and /es/about", async ({ page }) => {
   await page.goto("/about");
   await page.getByRole("button", { name: "ES", exact: true }).click();
-  await expect(page).toHaveURL(/\/es\/about$/);
+  await expect(page).toHaveURL(/:\d+\/es\/about\/?$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
   await page.getByRole("button", { name: "EN", exact: true }).click();
-  await expect(page).toHaveURL(/\/about$/);
+  await expect(page).toHaveURL(/:\d+\/about\/?$/);
 });
 
 test("the games tab on Projects shows games", async ({ page }) => {
@@ -96,7 +105,10 @@ test("the games tab on Projects shows games", async ({ page }) => {
 
 test("sitemap and robots.txt list the site", async ({ request }) => {
   const sitemap = await (await request.get("/sitemap.xml")).text();
-  for (const path of allPaths) expect(sitemap).toContain(`<loc>${SITE_URL}${path}</loc>`);
+  for (const path of allPaths) {
+    expect(sitemap).toContain(`<loc>${SITE_URL}${slash(path)}</loc>`);
+    expect((await request.get(slash(path), { maxRedirects: 0 })).status(), slash(path)).toBe(200);
+  }
   const robots = await (await request.get("/robots.txt")).text();
   expect(robots).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`);
 });

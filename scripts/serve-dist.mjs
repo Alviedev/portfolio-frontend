@@ -1,6 +1,6 @@
 // Serves dist/ the way Cloudflare Pages does, for the smoke test and for a local look at a build:
-//   /about -> about/index.html, unknown paths -> 404.html with a 404 status,
-//   and the headers from dist/_headers on every response.
+//   /about redirects (308) to /about/, which serves about/index.html; unknown paths get 404.html
+//   with a 404 status; and the headers from dist/_headers go on every response.
 //
 //   node scripts/serve-dist.mjs [port]     (default 4173)
 import http from "node:http";
@@ -58,7 +58,15 @@ function resolve(urlPath) {
 
 http
   .createServer((req, res) => {
-    const urlPath = new URL(req.url ?? "/", "http://localhost").pathname;
+    const url = new URL(req.url ?? "/", "http://localhost");
+    const urlPath = url.pathname;
+    // A page folder asked for without its slash: send the browser to the slash URL, like Cloudflare.
+    const folder = path.join(root, decodeURIComponent(urlPath));
+    if (!urlPath.endsWith("/") && folder.startsWith(root) && fs.existsSync(path.join(folder, "index.html"))) {
+      res.writeHead(308, { Location: `${urlPath}/${url.search}` });
+      res.end();
+      return;
+    }
     let file = urlPath.endsWith("/_headers") ? null : resolve(urlPath);
     let status = 200;
     if (!file) {

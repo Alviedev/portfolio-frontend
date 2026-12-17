@@ -7,7 +7,7 @@ import BbcodePreview from "../components/BbcodePreview";
 import { Mascot, Squiggle } from "../components/Shapes";
 import { useI18n } from "../i18n";
 import type { MetaFunction } from "react-router";
-import { FULL_NAME, SITE_NAME, SITE_URL, seo } from "../lib/seo";
+import { FULL_NAME, SITE_NAME, pageUrl, seo } from "../lib/seo";
 
 
 export const meta: MetaFunction = ({ location, params }) => {
@@ -25,8 +25,8 @@ export const meta: MetaFunction = ({ location, params }) => {
       headline: post.title,
       description,
       datePublished: post.date,
-      url: SITE_URL + location.pathname,
-      author: { "@type": "Person", name: FULL_NAME, alternateName: SITE_NAME, url: SITE_URL },
+      url: pageUrl(location.pathname),
+      author: { "@type": "Person", name: FULL_NAME, alternateName: SITE_NAME, url: pageUrl("/") },
     },
   });
 };

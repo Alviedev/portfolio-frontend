@@ -6,6 +6,14 @@ import type { Text } from "../i18n";
 export const SITE_URL = "https://alvie.dev";
 /** The name the site goes by. Search engines also get the full name, in the Person data below. */
 export const SITE_NAME = "Alvie";
+
+/**
+ * The public URL of a page. Cloudflare Pages serves each pre-rendered page at its folder URL
+ * (/about/) and redirects /about there, so links for search engines use the slash form.
+ */
+export function pageUrl(pathname: string): string {
+  return SITE_URL + (pathname.endsWith("/") ? pathname : `${pathname}/`);
+}
 export const FULL_NAME = "Alvaro Santana";
 
 /** Interface text and content text in a fixed language, for meta functions (which run outside React). */
@@ -36,8 +44,8 @@ interface PageSeo {
  */
 export function seo({ pathname, title, description, image, type = "website", noindex, jsonLd }: PageSeo): MetaDescriptor[] {
   const lang = langFromPath(pathname);
-  const bare = stripLang(pathname);
-  const url = (l: Lang) => SITE_URL + localizePath(bare, l);
+  const bare = stripLang(pathname.replace(/(.)\/$/, "$1"));
+  const url = (l: Lang) => pageUrl(localizePath(bare, l));
   const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} | ${lang === "es" ? "Software y videojuegos" : "Software & games"}`;
   const desc = description ?? defaultDescription[lang];
   const img = SITE_URL + (image ?? `/og/site-${lang}.png`);
@@ -104,7 +112,7 @@ export function personJsonLd(lang: Lang) {
     "@type": "Person",
     name: FULL_NAME,
     alternateName: SITE_NAME,
-    url: SITE_URL,
+    url: pageUrl("/"),
     jobTitle: lang === "es" ? "Ingeniero de software" : "Software engineer",
     worksFor: { "@type": "Organization", name: "Simpat Tech" },
     alumniOf: { "@type": "CollegeOrUniversity", name: "Tec de Monterrey" },
