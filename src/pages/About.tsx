@@ -86,7 +86,7 @@ export default function About() {
           {experience.map((role, i) => (
             <li key={role.company} className="relative">
               <span
-                className={`absolute -left-[2.85rem] top-5 h-6 w-6 rounded-full border-[2.5px] border-ink sm:-left-[3.85rem] ${
+                className={`absolute -left-[2.85rem] top-5 h-6 w-6 rounded-full border-[2.5px] border-line sm:-left-[3.85rem] ${
                   ["bg-cobalt", "bg-tomato", "bg-leaf"][i % 3]
                 }`}
                 aria-hidden="true"

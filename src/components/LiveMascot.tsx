@@ -25,7 +25,7 @@ export function LiveMascot({ className = "", style }: { className?: string; styl
 
   return (
     <div className={className} style={style} aria-hidden="true">
-      <Mascot blink={blink} className="h-full w-full drop-shadow-[5px_5px_0_var(--color-ink)]" />
+      <Mascot blink={blink} className="h-full w-full drop-shadow-[5px_5px_0_var(--color-line)]" />
     </div>
   );
 }

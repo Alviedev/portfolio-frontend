@@ -16,7 +16,7 @@ function Svg({ children, viewBox = "0 0 100 100", ...rest }: SVGProps<SVGSVGElem
   );
 }
 
-const INK = "var(--color-ink)";
+const INK = "var(--color-line)";
 
 export function Starburst({ fill = "var(--color-sun)", outline = true, seed = 1, spikes = 12, ...rest }: ShapeProps & { spikes?: number }) {
   return (
@@ -78,7 +78,7 @@ export function Stripes({ className = "" }: { className?: string }) {
   return (
     <div className={`flex flex-col ${className}`} aria-hidden="true">
       {colors.map((c) => (
-        <div key={c} className="h-2 border-t-2 border-ink first:border-t-[2.5px]" style={{ background: c }} />
+        <div key={c} className="h-2 border-t-2 border-line first:border-t-[2.5px]" style={{ background: c }} />
       ))}
     </div>
   );

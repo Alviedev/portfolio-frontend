@@ -97,10 +97,42 @@ test("the language switch moves between /about and /es/about", async ({ page }) 
   await expect(page).toHaveURL(/:\d+\/about\/?$/);
 });
 
-test("the games tab on Projects shows games", async ({ page }) => {
-  await page.goto("/projects?tab=games");
+test("the Projects tabs switch URL in place, and old ?tab= links forward", async ({ page }) => {
+  const problems = watchForProblems(page);
+  await page.goto("/projects/");
+  await page.getByRole("tab", { name: /games/i }).click();
+  await expect(page).toHaveURL(/:\d+\/projects\/games\/?$/);
   await expect(page.getByRole("tab", { selected: true })).toContainText(/games/i);
+  await expect(page.getByRole("tab", { selected: true })).toBeFocused();
   await expect(page.locator('[role="tabpanel"] article').first()).toBeVisible();
+
+  // An old link: the pre-rendered Software page loads, then moves to the games URL without errors.
+  await page.goto("/projects/?tab=games");
+  await expect(page).toHaveURL(/:\d+\/projects\/games\/?$/);
+  await expect(page.getByRole("tab", { selected: true })).toContainText(/games/i);
+  await page.waitForLoadState("networkidle");
+  expect(problems).toEqual([]);
+});
+
+test("dark mode follows the system, and the toggle overrides and remembers it", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/about/");
+  // Set by the inline script before the app starts, so there's no light flash.
+  await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+  const toggle = page.getByRole("button", { name: "Dark mode" });
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+
+  await toggle.click();
+  await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await page.reload();
+  await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#f6f0e2");
+
+  await page.getByRole("button", { name: "Dark mode" }).click();
+  await page.reload();
+  await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#1f1b17");
 });
 
 test("sitemap and robots.txt list the site", async ({ request }) => {

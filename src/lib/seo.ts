@@ -99,6 +99,10 @@ export const pageDescriptions = {
     en: "Alvie's blog: long-form posts on tokusatsu, games and whatever else I'm thinking about, in English and Spanish.",
     es: "El blog de Alvie: textos largos sobre tokusatsu, videojuegos y lo que se me ocurra, en inglés y español.",
   },
+  games: {
+    en: "Games by Alvie: PICO-8 arcade games, Godot jam entries and prototypes, most of them playable in the browser.",
+    es: "Videojuegos de Alvie: juegos arcade en PICO-8, entradas de game jams en Godot y prototipos, casi todos jugables en el navegador.",
+  },
   cv: {
     en: "Alvie's one-page CV (Alvaro Santana): senior full-stack software engineer. View it or download the PDF.",
     es: "El CV de una página de Alvie (Alvaro Santana), ingeniero de software full-stack senior. Velo o descarga el PDF.",

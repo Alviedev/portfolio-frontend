@@ -2,17 +2,19 @@ import type { ReactNode } from "react";
 import { Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from "react-router";
 import { I18nProvider } from "./i18n";
 import { langFromPath } from "./i18n/paths";
+import { themeScript } from "./lib/theme";
 import "./index.css";
 
 /** The HTML document around every page. Its <head> is filled from each route's meta(). */
 export function Layout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   return (
-    <html lang={langFromPath(pathname)}>
+    // The theme script adds a class to <html> before the app starts, so React expects the mismatch.
+    <html lang={langFromPath(pathname)} suppressHydrationWarning>
       <head>
         <meta charSet="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <meta name="theme-color" content="#f6f0e2" />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

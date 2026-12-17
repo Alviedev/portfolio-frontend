@@ -75,7 +75,7 @@ export default function SinglePost() {
           <BbcodePreview content={post.content} className="post-body" />
         </div>
 
-        <footer className="mt-14 flex items-center justify-between gap-4 border-t-[2.5px] border-ink pt-6">
+        <footer className="mt-14 flex items-center justify-between gap-4 border-t-[2.5px] border-line pt-6">
           <Link to="/blog" className="btn btn-paper btn-sm">
             ← {t("blog.back")}
           </Link>

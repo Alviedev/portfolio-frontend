@@ -4,10 +4,13 @@ import itCounts from "./assets/itcounts.png";
 import pyrohexnics from "./assets/pyrohexnics.png";
 import norterrestres from "./assets/norterrestres.webp";
 import antidle from "./assets/antidle.png";
+import pongPaladin from "./assets/pong-paladin.webp";
+import hookminer from "./assets/hookminer.gif";
 
 const playOnItch = { en: "Play on itch.io", es: "Jugar en itch.io" };
 const gameJam = "Game jam";
 const browser = { en: "Browser", es: "Navegador" };
+const jamEntry = { en: "Jam entry", es: "Entrada en la jam" };
 
 // Ordered most recent / most relevant first.
 export const gameProjects: Project[] = [
@@ -56,9 +59,12 @@ export const gameProjects: Project[] = [
       en: "A Pong-inspired sports game for Windows, made with a team of artists and developers for the 48ToPlay 2026 jam.",
       es: "Un juego de deportes inspirado en Pong para Windows, hecho con un equipo de artistas y desarrolladores para la jam 48ToPlay 2026.",
     },
-    imageUrl: "https://img.itch.zone/aW1nLzMyNjgwNDU1LnBuZw==/original/7v6VRd.png",
+    imageUrl: pongPaladin,
     tags: [gameJam, "48ToPlay 2026", "Windows"],
-    links: [{ label: "itch.io", url: "https://alviedev.itch.io/pong-paladin" }],
+    links: [
+      { label: "itch.io", url: "https://alviedev.itch.io/pong-paladin" },
+      { label: jamEntry, url: "https://itch.io/jam/48toplay-2026/rate/5424450" },
+    ],
   },
   {
     id: "hookminer",
@@ -67,7 +73,7 @@ export const gameProjects: Project[] = [
       en: "Mining with timing! A PICO-8 arcade demake of the classic Flash game Gold Miner: aim a swinging hook to grab treasure and avoid the junk. Feature complete at 1.0.",
       es: "¡Minar con timing! Un demake arcade en PICO-8 del clásico juego Flash Gold Miner: apunta un gancho que se balancea para atrapar tesoros y evitar la basura. Completo en su versión 1.0.",
     },
-    imageUrl: "https://img.itch.zone/aW1hZ2UvNDY1NTAwMy8yNzczOTA1My5naWY=/original/1PjjsZ.gif",
+    imageUrl: hookminer,
     pixelated: true,
     tags: ["PICO-8", "Arcade", browser],
     links: [{ label: playOnItch, url: "https://alviedev.itch.io/hookminer" }],
@@ -81,7 +87,11 @@ export const gameProjects: Project[] = [
     },
     imageUrl: itCounts,
     tags: ["Godot", gameJam, "ShroomJam 2025", browser],
-    links: [{ label: playOnItch, url: "https://alviedev.itch.io/it-counts-survivor" }],
+    placement: { en: "#37 of 156 for theme use", es: "Lugar 37 de 156 en uso del tema" },
+    links: [
+      { label: playOnItch, url: "https://alviedev.itch.io/it-counts-survivor" },
+      { label: jamEntry, url: "https://itch.io/jam/shroomjam-2025/rate/4036180" },
+    ],
   },
   {
     id: "pyrohexnics",
@@ -92,7 +102,10 @@ export const gameProjects: Project[] = [
     },
     imageUrl: pyrohexnics,
     tags: ["Godot", gameJam, "ShroomJam", browser],
-    links: [{ label: playOnItch, url: "https://alviedev.itch.io/pyrohexnics" }],
+    links: [
+      { label: playOnItch, url: "https://alviedev.itch.io/pyrohexnics" },
+      { label: jamEntry, url: "https://itch.io/jam/shroomjam/rate/3107437" },
+    ],
   },
   {
     id: "norterrestres",

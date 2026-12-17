@@ -59,7 +59,7 @@ export default function CaseStudy() {
     <article>
 
       {/* The project's own colour band: you've left the paper pages and opened a case file. */}
-      <header className="band-lines border-b-[2.5px] border-ink text-paper" style={{ backgroundColor: color, viewTransitionName: `case-${study.id}` }}>
+      <header className="on-fill band-lines border-b-[2.5px] border-line text-paper" style={{ backgroundColor: color, viewTransitionName: `case-${study.id}` }}>
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-28 pt-8 sm:px-6 sm:pt-10 lg:grid-cols-[1.35fr_1fr]">
           <div>
             <TransitionLink to="/#work" className="font-semibold underline decoration-2 underline-offset-4 hover:decoration-wavy">
@@ -74,7 +74,7 @@ export default function CaseStudy() {
             <p className="mt-5 max-w-2xl text-xl font-bold leading-relaxed sm:text-2xl sm:font-semibold">{tr(study.tagline)}</p>
             <dl className="mt-8 flex flex-wrap gap-3 text-ink">
               {study.facts.map((f) => (
-                <div key={tr(f.label)} className="rounded-2xl border-[2.5px] border-ink bg-paper px-4 py-2 shadow-sticker-sm">
+                <div key={tr(f.label)} className="rounded-2xl border-[2.5px] border-line bg-paper px-4 py-2 shadow-sticker-sm">
                   <dt className="text-xs font-bold uppercase tracking-wide text-ink-soft">{tr(f.label)}</dt>
                   <dd className="font-semibold">{tr(f.value)}</dd>
                 </div>
@@ -91,7 +91,7 @@ export default function CaseStudy() {
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         {/* The case file itself: one sheet laid over the colour band */}
-        <div className="relative z-10 -mt-16 rounded-[2rem] border-[2.5px] border-ink bg-paper px-5 pb-12 pt-10 shadow-sticker-lg sm:px-10">
+        <div className="relative z-10 -mt-16 rounded-[2rem] border-[2.5px] border-line bg-paper px-5 pb-12 pt-10 shadow-sticker-lg sm:px-10">
         {/* Numbers */}
         <ul className="grid grid-cols-2 gap-5 md:grid-cols-4">
           {study.stats.map((s, i) => (
@@ -119,12 +119,12 @@ export default function CaseStudy() {
         {/* Flow diagram */}
         <section className="mt-12">
           <SectionTitle color={color}>{tr(study.flowTitle)}</SectionTitle>
-          <ol className="board mt-8 grid gap-4 rounded-3xl border-[2.5px] border-ink p-5 shadow-sticker sm:p-8 md:grid-cols-3 lg:grid-cols-6">
+          <ol className="board mt-8 grid gap-4 rounded-3xl border-[2.5px] border-line p-5 shadow-sticker sm:p-8 md:grid-cols-3 lg:grid-cols-6">
             {study.flow.map((step, i) => (
               <li key={i} className="relative flex">
                 <div className="sticker flex w-full flex-col p-4">
                   <span
-                    className="grid h-8 w-8 place-items-center rounded-full border-2 border-ink text-sm font-extrabold text-paper"
+                    className="on-fill grid h-8 w-8 place-items-center rounded-full border-2 border-line text-sm font-extrabold text-paper"
                     style={{ background: color }}
                     aria-hidden="true"
                   >

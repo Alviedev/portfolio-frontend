@@ -152,7 +152,7 @@ export default function PostEditor() {
   }
 
   const inputClass =
-    "w-full p-2 rounded-lg border-2 border-ink bg-paper text-ink placeholder:text-ink-soft/60";
+    "w-full p-2 rounded-lg border-2 border-line bg-paper text-ink placeholder:text-ink-soft/60";
 
   async function handleCopy() {
     const record: BlogPost = {

@@ -19,6 +19,8 @@ export interface Project {
   imageBackground?: string;
   tags: Text[];
   highlights?: Text[];
+  /** A jam ranking worth showing, e.g. "#37 of 156 for theme use". */
+  placement?: Text;
   links: ProjectLink[];
 }
 
@@ -32,7 +34,7 @@ export type Accent = "blue" | "red" | "yellow" | "green" | "pink" | "lilac";
 
 /** One tab on the Projects page. */
 export interface WorkTab {
-  /** Used in the URL: /projects?tab=<id> */
+  /** Used in the URL: /projects/<id> (the first tab is plain /projects) */
   id: string;
   label: Text;
   accent: Accent;

@@ -13,6 +13,7 @@ export const ui = {
   "nav.label": { en: "Main", es: "Principal" },
   "nav.skip": { en: "Skip to content", es: "Saltar al contenido" },
   "lang.label": { en: "Language", es: "Idioma" },
+  "theme.dark": { en: "Dark mode", es: "Modo oscuro" },
   "lang.switchTo": { en: "Ver en español", es: "View in English" },
 
   // Home

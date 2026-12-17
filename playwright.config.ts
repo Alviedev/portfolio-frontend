@@ -21,6 +21,8 @@ export default defineConfig({
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile", use: { ...devices["Pixel 7"] } },
+    // Every page again with the system set to dark, to catch errors that only show in dark mode.
+    { name: "dark", use: { ...devices["Desktop Chrome"], colorScheme: "dark" } },
   ],
   webServer: {
     command: `node scripts/serve-dist.mjs ${port}`,

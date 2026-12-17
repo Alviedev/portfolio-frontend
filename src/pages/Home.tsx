@@ -57,7 +57,7 @@ function CaseTile({ studyId, index }: { studyId: string; index: number }) {
           <img
             src={project.imageUrl}
             alt=""
-            className="h-48 w-full border-b-[2.5px] border-ink object-contain lg:h-56"
+            className="h-48 w-full border-b-[2.5px] border-line object-contain lg:h-56"
             style={{ background: project.imageBackground ?? "var(--color-sand)" }}
           />
         )}
@@ -74,7 +74,7 @@ function CaseTile({ studyId, index }: { studyId: string; index: number }) {
             ))}
           </span>
           <span className="flex-grow" />
-          <span className="mt-5 font-bold text-cobalt">{t("caseStudy.read")} →</span>
+          <span className="mt-5 font-bold text-link">{t("caseStudy.read")} →</span>
         </span>
       </TransitionLink>
     </div>
@@ -91,7 +91,7 @@ export default function Home() {
   return (
     <>
       {/* Hero */}
-      <section className="grid-paper relative overflow-hidden border-b-[2.5px] border-ink">
+      <section className="grid-paper relative overflow-hidden border-b-[2.5px] border-line">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.25fr_1fr] md:py-20">
           <div className="relative z-10">
             <p className="hand -rotate-2 text-3xl text-tomato sm:text-4xl">{t("home.hello")}</p>
@@ -99,12 +99,12 @@ export default function Home() {
               <span className="marker">{site.shortName}</span>
             </h1>
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <p className="inline-block rounded-full border-[2.5px] border-ink bg-paper px-4 py-1.5 text-lg font-bold shadow-sticker-sm">
+              <p className="inline-block rounded-full border-[2.5px] border-line bg-paper px-4 py-1.5 text-lg font-bold shadow-sticker-sm">
                 {tr(site.role)}
               </p>
               <Link
                 to="/contact"
-                className="inline-flex items-center gap-2 rounded-full border-[2.5px] border-ink bg-leaf px-4 py-1.5 font-bold text-paper shadow-sticker-sm transition-transform hover:-rotate-2"
+                className="inline-flex items-center gap-2 rounded-full border-[2.5px] border-line bg-leaf px-4 py-1.5 font-bold text-paper shadow-sticker-sm transition-transform hover:-rotate-2"
               >
                 <span className="h-2.5 w-2.5 rounded-full border-2 border-paper bg-sun" aria-hidden="true" />
                 {t("home.available")}
@@ -115,7 +115,7 @@ export default function Home() {
               <Link to="/#work" className="btn btn-cobalt text-lg">
                 {t("home.ctaWork")} ↓
               </Link>
-              <Link to="/projects?tab=games" className="btn btn-tomato text-lg">
+              <Link to="/projects/games" className="btn btn-tomato text-lg">
                 {t("home.ctaGames")} →
               </Link>
             </div>
@@ -146,7 +146,7 @@ export default function Home() {
           </Link>
         </div>
 
-        <div className="board mt-8 rounded-3xl border-[2.5px] border-ink p-4 shadow-sticker sm:p-8">
+        <div className="board mt-8 rounded-3xl border-[2.5px] border-line p-4 shadow-sticker sm:p-8">
           <div className="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
             {caseStudies.map((study, i) => (
               <CaseTile key={study.id} studyId={study.id} index={i} />
@@ -180,7 +180,7 @@ export default function Home() {
               <div className="p-5 sm:p-6">
                 <div className="flex flex-wrap items-baseline justify-between gap-3">
                   <h3 className="text-3xl font-extrabold">{t("home.gamesTitle")}</h3>
-                  <Link to="/projects?tab=games" className="link">
+                  <Link to="/projects/games" className="link">
                     {t("home.allGames")} →
                   </Link>
                 </div>
@@ -192,13 +192,13 @@ export default function Home() {
                         href={g.links[0]?.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group block overflow-hidden rounded-xl border-2 border-ink bg-sand transition-transform hover:-translate-y-1 hover:rotate-1"
+                        className="group block overflow-hidden rounded-xl border-2 border-line bg-sand transition-transform hover:-translate-y-1 hover:rotate-1"
                       >
                         <img
                           src={g.imageUrl}
                           alt=""
                           loading="lazy"
-                          className={`aspect-[4/3] w-full border-b-2 border-ink object-cover ${g.pixelated ? "[image-rendering:pixelated]" : ""}`}
+                          className={`aspect-[4/3] w-full border-b-2 border-line object-cover ${g.pixelated ? "[image-rendering:pixelated]" : ""}`}
                           style={g.imageBackground ? { background: g.imageBackground } : undefined}
                         />
                         <span className="block truncate px-2.5 py-1.5 text-sm font-bold group-hover:underline">

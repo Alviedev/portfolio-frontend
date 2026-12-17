@@ -8,6 +8,7 @@ function pages(lang: "en" | "es") {
   return [
     home,
     route(at("projects"), "pages/Projects.tsx", { id: id("projects") }),
+    route(at("projects/games"), "pages/Projects.tsx", { id: id("projects-games") }),
     route(at("projects/:id"), "pages/CaseStudy.tsx", { id: id("case-study") }),
     route(at("about"), "pages/About.tsx", { id: id("about") }),
     route(at("contact"), "pages/Contact.tsx", { id: id("contact") }),

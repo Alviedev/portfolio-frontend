@@ -2,6 +2,9 @@
 @import "@fontsource-variable/bricolage-grotesque";
 @import "@fontsource/caveat/700.css";
 
+/* `dark:` utilities follow the .dark class on <html> (set before paint by the script in root.tsx). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /*
  * Design tokens. A warm paper background, ink-black outlines and text, and bold primaries.
  * Contrast (WCAG): ink, ink-soft and cobalt are fine as text on cream and paper. Tomato and leaf
@@ -20,6 +23,10 @@
   --color-leaf: #17804a;
   --color-bubble: #f49ac1;
   --color-lilac: #b9a8ee;
+  /* Outlines and sticker shadows. Same as ink in light mode; stays dark in dark mode. */
+  --color-line: #1e1b18;
+  /* Links and other coloured text. */
+  --color-link: #2448d8;
 
   /* The blog editor (dev only) still uses the old names; map them onto the new palette. */
   --color-pico-text: var(--color-ink-soft);
@@ -30,9 +37,50 @@
   --font-hand: "Caveat", "Comic Sans MS", cursive;
   --font-sans: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
 
-  --shadow-sticker: 5px 5px 0 var(--color-ink);
-  --shadow-sticker-sm: 3px 3px 0 var(--color-ink);
-  --shadow-sticker-lg: 8px 8px 0 var(--color-ink);
+  --shadow-sticker: 5px 5px 0 var(--color-line);
+  --shadow-sticker-sm: 3px 3px 0 var(--color-line);
+  --shadow-sticker-lg: 8px 8px 0 var(--color-line);
+}
+
+/*
+ * Dark mode: a dark desk with the same stickers on it. Page, surfaces and text swap; outlines and
+ * shadows stay near-black. Coloured blocks (sun, cobalt, tomato...) keep their light-mode text and
+ * surfaces inside them, so the contrast notes above still hold there.
+ */
+html.dark {
+  color-scheme: dark;
+  --color-cream: #1f1b17;
+  --color-paper: #2b2620;
+  --color-sand: #3a332b;
+  --color-ink: #f3ecdf;
+  --color-ink-soft: #c4b9a7;
+  --color-line: #0c0a08;
+  --color-link: #a9b9ff;
+  --marker-strength: 45%;
+}
+html.dark
+  :is(
+    .bg-sun, .bg-bubble, .bg-lilac, .bg-cobalt, .bg-tomato, .bg-leaf,
+    .btn-sun, .btn-cobalt, .btn-tomato, .hover\:bg-sun:hover, .on-fill
+  ) {
+  --color-cream: #f6f0e2;
+  --color-paper: #fffcf4;
+  --color-sand: #ebe2cd;
+  --color-ink: #1e1b18;
+  --color-ink-soft: #57504a;
+  --color-link: #2448d8;
+  --marker-strength: 100%;
+}
+/* Text inside a coloured block takes the block's ink, not the light text inherited from the page.
+   In the base layer, so text-paper and other utilities on the block still win. */
+@layer base {
+  html.dark
+    :where(
+      .bg-sun, .bg-bubble, .bg-lilac, .bg-cobalt, .bg-tomato, .bg-leaf,
+      .btn-sun, .btn-cobalt, .btn-tomato, .hover\:bg-sun:hover, .on-fill
+    ) {
+    color: var(--color-ink);
+  }
 }
 
 html {
@@ -49,11 +97,11 @@ body {
 
 ::selection {
   background: var(--color-sun);
-  color: var(--color-ink);
+  color: #1e1b18;
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-cobalt);
+  outline: 3px solid var(--color-link);
   outline-offset: 3px;
   border-radius: 6px;
 }
@@ -70,7 +118,7 @@ h3 {
   /* A card drawn like a sticker: thick ink outline and a solid offset shadow. */
   .sticker {
     background: var(--color-paper);
-    border: 2.5px solid var(--color-ink);
+    border: 2.5px solid var(--color-line);
     border-radius: 1.25rem;
     box-shadow: var(--shadow-sticker);
   }
@@ -90,7 +138,7 @@ h3 {
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border: 2.5px solid var(--color-ink);
+    border: 2.5px solid var(--color-line);
     border-radius: 999px;
     padding: 0.6rem 1.25rem;
     font-weight: 700;
@@ -103,11 +151,11 @@ h3 {
   }
   .btn:hover {
     transform: translate(-1px, -1px);
-    box-shadow: 5px 5px 0 var(--color-ink);
+    box-shadow: 5px 5px 0 var(--color-line);
   }
   .btn:active {
     transform: translate(2px, 2px);
-    box-shadow: 1px 1px 0 var(--color-ink);
+    box-shadow: 1px 1px 0 var(--color-line);
   }
   .btn-cobalt {
     background: var(--color-cobalt);
@@ -133,7 +181,7 @@ h3 {
   .chip {
     display: inline-flex;
     align-items: center;
-    border: 2px solid var(--color-ink);
+    border: 2px solid var(--color-line);
     border-radius: 999px;
     padding: 0.1rem 0.65rem;
     font-size: 0.78rem;
@@ -147,17 +195,19 @@ h3 {
   .grid-paper {
     background-color: var(--color-paper);
     background-image:
-      linear-gradient(to right, rgb(30 27 24 / 0.07) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(30 27 24 / 0.07) 1px, transparent 1px);
+      linear-gradient(to right, color-mix(in srgb, var(--color-ink) 7%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--color-ink) 7%, transparent) 1px, transparent 1px);
     background-size: 28px 28px;
   }
 
   /* A highlighter stroke behind a word. */
   .marker {
+    /* Full strength on paper; dimmed in dark mode so light text over it stays readable. */
+    --marker-ink: color-mix(in srgb, var(--marker, var(--color-sun)) var(--marker-strength, 100%), transparent);
     background-image: linear-gradient(
       transparent 58%,
-      var(--marker, var(--color-sun)) 58%,
-      var(--marker, var(--color-sun)) 92%,
+      var(--marker-ink) 58%,
+      var(--marker-ink) 92%,
       transparent 92%
     );
     padding: 0 0.12em;
@@ -167,7 +217,7 @@ h3 {
   }
 
   .link {
-    color: var(--color-cobalt);
+    color: var(--color-link);
     font-weight: 600;
     text-decoration: underline;
     text-decoration-thickness: 2px;
@@ -253,7 +303,7 @@ h3 {
   margin-bottom: 1.3em;
 }
 .post-body a {
-  color: var(--color-cobalt);
+  color: var(--color-link);
   font-weight: 600;
   text-decoration: underline;
   text-decoration-thickness: 2px;
@@ -296,7 +346,7 @@ h3 {
   max-width: 100%;
   height: auto;
   border-radius: 0.75rem;
-  border: 2.5px solid var(--color-ink);
+  border: 2.5px solid var(--color-line);
   margin: 1.5em 0;
 }
 
@@ -358,7 +408,7 @@ h3 {
 /* The board the cards are pinned to. */
 .board {
   background-color: var(--color-paper);
-  background-image: radial-gradient(rgb(30 27 24 / 0.13) 1.4px, transparent 1.5px);
+  background-image: radial-gradient(color-mix(in srgb, var(--color-ink) 13%, transparent) 1.4px, transparent 1.5px);
   background-size: 22px 22px;
 }
 

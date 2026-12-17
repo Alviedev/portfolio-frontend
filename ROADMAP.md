@@ -46,8 +46,8 @@ Tasks:
       studies and blog posts) are pre-rendered to static HTML. Unknown URLs get `404.html`.
 - [x] Spanish pages at `/es/...` with `hreflang` links. A visitor's first page still follows their
       saved choice or a Spanish browser, then links keep them in their language.
-- [x] `routes.ts` (`src/routes.ts`). Not done: `/projects/software` and `/projects/games` as real
-      routes; the tabs still use `?tab=`.
+- [x] `routes.ts` (`src/routes.ts`). The games tab is its own page at `/projects/games/`; old
+      `?tab=games` links forward there.
 - [x] `meta()` for every route (`src/lib/seo.ts`): title, description, canonical, `og:*`,
       `twitter:card`, plus Person JSON-LD on Home and BlogPosting JSON-LD on posts.
 - [x] Open Graph images in `public/og/`: a site card and one per case study, in each language
@@ -77,6 +77,10 @@ pasted into Discord, WhatsApp, LinkedIn and Bluesky shows a title, description a
 **Done when:** Lighthouse accessibility scores 100, and the home page makes sense to a recruiter
 and to a game dev in five seconds.
 
+- [x] Dark mode: follows the system setting; the header toggle overrides it and is remembered.
+      Outlines use `--color-line`, and coloured blocks keep light-mode text inside them
+      (`src/index.css`, `src/lib/theme.ts`).
+
 ## Phase 3: Content (ongoing, 1–2 days to start)
 
 ### Software tab
@@ -95,8 +99,11 @@ and to a game dev in five seconds.
       recruiters land here directly.
 
 ### Games tab and blog
-- [ ] Download the two itch.io images that are linked directly and serve them from the site.
-- [ ] Give each game a GIF or short clip, and its jam placement if it had one.
+- [x] The two itch.io images are served from the site (`src/site/assets/`).
+- [ ] Give each game a GIF or short clip. Only Hookminer has one; the rest need new footage.
+- [x] Jam placements: IT COUNTS! Survivor shows "#37 of 156 for theme use" (ShroomJam 2025).
+      Jam games link to their jam entry. Pyrohexnics' results weren't worth showing; 48ToPlay and
+      Global Game Jam weren't ranked.
 - [ ] Blog: a `[youtube]` BBCode tag that embeds video (the Kuuga post ends with a bare link),
       optional cover images, and remove the leftover indentation in post JSON.
 

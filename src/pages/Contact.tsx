@@ -31,7 +31,7 @@ export default function Contact() {
           href={`mailto:${site.email}`}
           className="sticker sticker-lift flex flex-col items-start gap-4 bg-sun p-6 sm:flex-row sm:items-center sm:p-8"
         >
-          <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full border-[2.5px] border-ink bg-paper">
+          <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full border-[2.5px] border-line bg-paper">
             <FaEnvelope className="text-2xl" aria-hidden="true" />
           </span>
           <span>
@@ -49,7 +49,7 @@ export default function Contact() {
           ).map(([title, body, color], i) => (
             <section key={title} className="pinned flex" style={{ ["--tilt" as string]: `${i ? 0.8 : -0.8}deg` }}>
               <div className="sticker w-full overflow-hidden">
-                <h2 className={`border-b-[2.5px] border-ink px-6 py-3 text-2xl font-extrabold text-paper ${color}`}>{t(title)}</h2>
+                <h2 className={`border-b-[2.5px] border-line px-6 py-3 text-2xl font-extrabold text-paper ${color}`}>{t(title)}</h2>
                 <p className="p-6 text-lg leading-relaxed">{t(body)}</p>
               </div>
             </section>
@@ -66,7 +66,7 @@ export default function Contact() {
                 rel="noopener noreferrer"
                 className="sticker sticker-lift flex flex-col items-center gap-3 p-6 text-center"
               >
-                <span className={`grid h-16 w-16 place-items-center rounded-full border-[2.5px] border-ink ${tileColors[i % tileColors.length]}`}>
+                <span className={`grid h-16 w-16 place-items-center rounded-full border-[2.5px] border-line ${tileColors[i % tileColors.length]}`}>
                   <Icon className="text-3xl" aria-hidden="true" />
                 </span>
                 <span className="text-lg font-bold">{label}</span>

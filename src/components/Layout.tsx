@@ -4,6 +4,7 @@ import { site } from "../site";
 import { useI18n, type Lang } from "../i18n";
 import type { UiKey } from "../i18n/ui";
 import { Mascot, Stripes } from "./Shapes";
+import ThemeToggle from "./ThemeToggle";
 
 interface NavItem {
   to: string;
@@ -29,7 +30,7 @@ function LanguageSwitch() {
     { value: "es", label: "ES" },
   ];
   return (
-    <div role="group" aria-label={t("lang.label")} className="flex rounded-full border-[2.5px] border-ink bg-paper p-0.5 shadow-sticker-sm">
+    <div role="group" aria-label={t("lang.label")} className="flex rounded-full border-[2.5px] border-line bg-paper p-0.5 shadow-sticker-sm">
       {options.map((o) => (
         <button
           key={o.value}
@@ -63,14 +64,15 @@ export default function Layout() {
         {t("nav.skip")}
       </a>
 
-      <header className="border-b-[2.5px] border-ink bg-cream">
+      <header className="border-b-[2.5px] border-line bg-cream">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
           <Link to="/" className="group flex items-center gap-2.5" aria-label={`${site.shortName}, ${t("nav.home")}`}>
             <Mascot className="h-10 w-10 transition-transform duration-300 group-hover:rotate-[20deg]" />
             <span className="font-display text-xl font-extrabold tracking-tight">{site.shortName}</span>
           </Link>
 
-          <div className="order-2 sm:order-3">
+          <div className="order-2 flex items-center gap-2 sm:order-3">
+            <ThemeToggle />
             <LanguageSwitch />
           </div>
 
@@ -85,10 +87,10 @@ export default function Layout() {
                     className={({ isActive }) =>
                       `nav-sticker block rounded-full border-2 px-3 py-1 text-[0.95rem] font-semibold transition-colors ${
                         item.devOnly
-                          ? "border-dashed border-ink/60 text-ink-soft hover:border-ink hover:text-ink"
+                          ? "border-dashed border-ink/60 text-ink-soft hover:border-line hover:text-ink"
                           : isActive
-                            ? "border-ink bg-sun text-ink"
-                            : "border-transparent text-ink hover:border-ink"
+                            ? "border-line bg-sun text-ink"
+                            : "border-transparent text-ink hover:border-line"
                       }`
                     }
                   >
@@ -102,7 +104,9 @@ export default function Layout() {
       </header>
 
       <main id="main" className="flex-grow">
-        <div key={pathname} className="page-in">
+        {/* A new key per page replays the fade-in. The Projects tabs have their own URLs but are one
+            page, so switching tabs keeps the page (and keyboard focus) in place. */}
+        <div key={pathname.replace(/\/projects\/games\/?$/, "/projects")} className="page-in">
           <Outlet />
         </div>
       </main>
@@ -137,7 +141,7 @@ export default function Layout() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="grid h-10 w-10 place-items-center rounded-full border-2 border-ink bg-paper transition-colors hover:bg-sun"
+                  className="grid h-10 w-10 place-items-center rounded-full border-2 border-line bg-paper transition-colors hover:bg-sun"
                 >
                   <Icon className="text-lg" />
                 </a>

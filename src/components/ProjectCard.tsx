@@ -18,7 +18,7 @@ const tapes = ["var(--color-sun)", "var(--color-bubble)", "var(--color-leaf)", "
 
 export default function ProjectCard({ project, accent = "blue", index = 0 }: { project: Project; accent?: Accent; index?: number }) {
   const { tr, t } = useI18n();
-  const { title, description, imageUrl, pixelated, contain, imageBackground, tags, highlights, links } = project;
+  const { title, description, imageUrl, pixelated, contain, imageBackground, tags, highlights, placement, links } = project;
   const titleText = tr(title);
 
   return (
@@ -37,7 +37,7 @@ export default function ProjectCard({ project, accent = "blue", index = 0 }: { p
     >
       {imageUrl ? (
         <div
-          className="relative border-b-[2.5px] border-ink"
+          className="relative border-b-[2.5px] border-line"
           style={{ backgroundColor: imageBackground ?? "var(--color-sand)" }}
         >
           <img
@@ -50,7 +50,7 @@ export default function ProjectCard({ project, accent = "blue", index = 0 }: { p
           />
         </div>
       ) : (
-        <div className={`h-3 border-b-[2.5px] border-ink ${accentBg[accent]}`} aria-hidden="true" />
+        <div className={`h-3 border-b-[2.5px] border-line ${accentBg[accent]}`} aria-hidden="true" />
       )}
 
       <div className="flex flex-grow flex-col p-5 sm:p-6">
@@ -62,6 +62,12 @@ export default function ProjectCard({ project, accent = "blue", index = 0 }: { p
             </li>
           ))}
         </ul>
+        {placement && (
+          <p className="mt-3 inline-flex items-center gap-2 self-start rounded-full border-2 border-line bg-sun px-3 py-0.5 text-sm font-bold">
+            <span className="h-2 w-2 rotate-45 bg-ink" aria-hidden="true" />
+            {tr(placement)}
+          </p>
+        )}
         <p className="mt-4 leading-relaxed text-ink">{tr(description)}</p>
 
         {highlights && highlights.length > 0 && (
@@ -69,7 +75,7 @@ export default function ProjectCard({ project, accent = "blue", index = 0 }: { p
             <summary className="flex cursor-pointer list-none items-center justify-between gap-2 py-1 font-bold [&::-webkit-details-marker]:hidden">
               {t("projects.highlights")}
               <span
-                className="grid h-6 w-6 place-items-center rounded-full border-2 border-ink bg-sun text-sm leading-none transition-transform group-open:rotate-45"
+                className="grid h-6 w-6 place-items-center rounded-full border-2 border-line bg-sun text-sm leading-none transition-transform group-open:rotate-45"
                 aria-hidden="true"
               >
                 +

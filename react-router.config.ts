@@ -14,6 +14,7 @@ const postIds = fs
 export const englishPaths = [
   "/",
   "/projects",
+  "/projects/games",
   ...caseStudies.map((c) => `/projects/${c.id}`),
   "/about",
   "/contact",

@@ -22,7 +22,7 @@ export default function BlogFilters({ activeFilter, setActiveFilter }: BlogFilte
             type="button"
             aria-pressed={active}
             onClick={() => setActiveFilter(cat)}
-            className={`rounded-full border-2 border-ink px-4 py-1.5 text-sm font-bold transition-colors ${
+            className={`rounded-full border-2 border-line px-4 py-1.5 text-sm font-bold transition-colors ${
               active ? "bg-ink text-paper" : "bg-paper text-ink hover:bg-sand"
             }`}
           >
