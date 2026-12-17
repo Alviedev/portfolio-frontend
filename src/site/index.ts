@@ -27,10 +27,6 @@ export const site: SiteConfig = {
       es: "Casi todo mi trabajo es full-stack: frontends en React y Angular, backends en Node.js y C# (.NET), bases de datos SQL y NoSQL, con CI/CD y pruebas automatizadas como parte de cómo entrego. Estudié Ingeniería en Ciencias Computacionales en el Tec de Monterrey, con enfoque en ciencia de datos y machine learning.",
     },
     {
-      en: "Some results I'm proud of: onboarding and ticket signup flows for Disney Parks that helped drive a 20% increase in user acquisition, and newsletter and event platforms for W.L. Gore where signups doubled, alongside new CI/CD pipelines and test automation.",
-      es: "Algunos resultados de los que estoy orgulloso: flujos de registro y compra de boletos para Disney Parks que ayudaron a aumentar 20% la adquisición de usuarios, y plataformas de newsletter y eventos para W.L. Gore donde los registros se duplicaron, junto con nuevos pipelines de CI/CD y pruebas automatizadas.",
-    },
-    {
       en: "AI is part of how I work now, with tools like Claude Code and Cursor for prototyping, debugging and docs. On my own time I build production software with AI in the loop, designing each system so the model does what it's good at and deterministic, well-tested code does the rest.",
       es: "La IA ya es parte de cómo trabajo, con herramientas como Claude Code y Cursor para prototipar, depurar y documentar. En mi tiempo libre construyo software en producción con IA integrada, diseñando cada sistema para que el modelo haga lo que hace bien y el código determinista y bien probado haga el resto.",
     },

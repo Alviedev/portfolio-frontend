@@ -7,62 +7,76 @@ import { excerpt } from "../lib/bbcode";
 import { formatPostDate } from "../lib/postMeta";
 import { Blob, Dot, Flower, HalfMoon, Squiggle, Starburst } from "../components/Shapes";
 import { LiveMascot } from "../components/LiveMascot";
-import type { Project } from "../site/types";
+import { experience, proof } from "../site/experience";
+import { caseStudies, findCaseStudy } from "../site/caseStudies";
+import TransitionLink from "../components/TransitionLink";
 
-function findProject(tabId: string, projectId: string): Project | undefined {
-  return site.workTabs.find((tab) => tab.id === tabId)?.projects.find((p) => p.id === projectId);
+const games = site.workTabs.find((tab) => tab.id === "games")!.projects.filter((p) => p.imageUrl && p.id !== "encontrol");
+const projectById = new Map(site.workTabs.flatMap((tab) => tab.projects).map((p) => [p.id, p]));
+const tapes = ["var(--color-sun)", "var(--color-bubble)", "var(--color-leaf)"];
+
+/** A card pinned to the board: tilted a little, with optional tape. */
+function Tile({
+  children,
+  tilt = 0,
+  tape,
+  span = "",
+  className = "",
+}: {
+  children: ReactNode;
+  tilt?: number;
+  tape?: string;
+  /** Grid placement, e.g. "sm:col-span-2". */
+  span?: string;
+  /** Classes for the card itself, e.g. its background. */
+  className?: string;
+}) {
+  return (
+    <div className={`pinned flex ${span}`} style={{ ["--tilt" as string]: `${tilt}deg` }}>
+      {tape && <span className="tape" aria-hidden="true" style={{ ["--tape" as string]: tape }} />}
+      <div className={`sticker w-full overflow-hidden ${className}`}>{children}</div>
+    </div>
+  );
 }
 
-function SidePanel({
-  tab,
-  title,
-  body,
-  featured,
-  color,
-  shape,
-}: {
-  tab: string;
-  title: string;
-  body: string;
-  featured?: Project;
-  color: string;
-  shape: ReactNode;
-}) {
+/** A big tile for a project with a case study. It grows into the case-study page when opened. */
+function CaseTile({ studyId, index }: { studyId: string; index: number }) {
   const { t, tr } = useI18n();
-  const href = tab === site.workTabs[0].id ? "/projects" : `/projects?tab=${tab}`;
+  const study = findCaseStudy(studyId)!;
+  const project = projectById.get(studyId);
   return (
-    <section className="sticker relative flex flex-col overflow-hidden">
-      <div className="flex items-center gap-3 border-b-[2.5px] border-ink px-6 py-4" style={{ background: color }}>
-        <div className="h-10 w-10 shrink-0">{shape}</div>
-        <h3 className="text-2xl font-extrabold text-paper">{title}</h3>
-      </div>
-      <div className="flex flex-grow flex-col gap-5 p-6">
-        <p className="text-lg leading-relaxed">{body}</p>
-        {featured && (
-          <Link
-            to={href}
-            className="group block overflow-hidden rounded-2xl border-2 border-ink bg-cream transition-colors hover:bg-sand"
-          >
-            {featured.imageUrl && (
-              <img
-                src={featured.imageUrl}
-                alt=""
-                className="h-40 w-full border-b-2 border-ink object-contain"
-                style={{ background: featured.imageBackground ?? "var(--color-paper)" }}
-              />
-            )}
-            <span className="flex items-baseline justify-between gap-3 px-4 py-3">
-              <span className="text-lg font-bold group-hover:underline">{tr(featured.title)}</span>
-              <span className="hand shrink-0 text-xl text-ink-soft">{t("home.featured")} ★</span>
-            </span>
-          </Link>
+    <div className="pinned flex sm:col-span-2 lg:row-span-2" style={{ ["--tilt" as string]: `${index % 2 ? 1 : -1}deg` }}>
+      <span className="tape" aria-hidden="true" style={{ ["--tape" as string]: tapes[index % tapes.length] }} />
+      <TransitionLink
+        to={`/projects/${study.id}`}
+        className="sticker group flex w-full flex-col overflow-hidden"
+        style={{ viewTransitionName: `case-${study.id}` }}
+      >
+        {project?.imageUrl && (
+          <img
+            src={project.imageUrl}
+            alt=""
+            className="h-48 w-full border-b-[2.5px] border-ink object-contain lg:h-56"
+            style={{ background: project.imageBackground ?? "var(--color-sand)" }}
+          />
         )}
-        <div className="flex-grow" />
-        <Link to={href} className="link self-start">
-          {t("home.seeAll")} →
-        </Link>
-      </div>
-    </section>
+        <span className="flex flex-grow flex-col p-5 sm:p-6">
+          <span className="w-fit text-3xl font-extrabold leading-tight group-hover:underline" style={{ viewTransitionName: `case-title-${study.id}` }}>
+            {tr(study.title)}
+          </span>
+          <span className="mt-2 leading-relaxed">{tr(study.tagline)}</span>
+          <span className="mt-4 flex flex-wrap gap-1.5">
+            {study.stack.slice(0, 4).map((s) => (
+              <span key={s} className="chip">
+                {s}
+              </span>
+            ))}
+          </span>
+          <span className="flex-grow" />
+          <span className="mt-5 font-bold text-cobalt">{t("caseStudy.read")} →</span>
+        </span>
+      </TransitionLink>
+    </div>
   );
 }
 
@@ -82,13 +96,22 @@ export default function Home() {
               {firstName}{" "}
               <span className="marker">{rest.join(" ")}</span>
             </h1>
-            <p className="mt-6 inline-block rounded-full border-[2.5px] border-ink bg-paper px-4 py-1.5 text-lg font-bold shadow-sticker-sm">
-              {tr(site.role)}
-            </p>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <p className="inline-block rounded-full border-[2.5px] border-ink bg-paper px-4 py-1.5 text-lg font-bold shadow-sticker-sm">
+                {tr(site.role)}
+              </p>
+              <Link
+                to="/contact"
+                className="inline-flex items-center gap-2 rounded-full border-[2.5px] border-ink bg-leaf px-4 py-1.5 font-bold text-paper shadow-sticker-sm transition-transform hover:-rotate-2"
+              >
+                <span className="h-2.5 w-2.5 rounded-full border-2 border-paper bg-sun" aria-hidden="true" />
+                {t("home.available")}
+              </Link>
+            </div>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink sm:text-xl">{tr(site.homeBlurb)}</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/projects" className="btn btn-cobalt text-lg">
-                {t("home.ctaSoftware")} →
+              <Link to="/#work" className="btn btn-cobalt text-lg">
+                {t("home.ctaWork")} ↓
               </Link>
               <Link to="/projects?tab=games" className="btn btn-tomato text-lg">
                 {t("home.ctaGames")} →
@@ -109,64 +132,106 @@ export default function Home() {
         </div>
       </section>
 
-      {/* The two sides */}
-      <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
-        <h2 className="text-4xl font-extrabold sm:text-5xl">
-          {t("home.twoSides")}
-          <Squiggle draw className="mt-1 block h-4 w-48" stroke="var(--color-leaf)" waves={7} />
-        </h2>
-        <div className="mt-10 grid gap-8 md:grid-cols-2">
-          <SidePanel
-            tab="software"
-            title={t("home.softwareTitle")}
-            body={t("home.softwareBody")}
-            featured={findProject("software", site.featured.software)}
-            color="var(--color-cobalt)"
-            shape={<Blob seed={5} fill="var(--color-sun)" />}
-          />
-          <SidePanel
-            tab="games"
-            title={t("home.gamesTitle")}
-            body={t("home.gamesBody")}
-            featured={findProject("games", site.featured.games)}
-            color="var(--color-tomato)"
-            shape={<Starburst seed={9} spikes={9} fill="var(--color-sun)" />}
-          />
+      {/* Selected work: one pinboard of tiles */}
+      <section id="work" className="mx-auto max-w-6xl scroll-mt-4 px-4 pt-16 sm:px-6" aria-labelledby="work-title">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 id="work-title" className="inline-block text-4xl font-extrabold sm:text-5xl">
+            {t("home.selectedWork")}
+            <Squiggle draw className="mt-1 block h-4 w-full" stroke="var(--color-leaf)" waves={7} />
+          </h2>
+          <Link to="/projects" className="link">
+            {t("home.allWork")} →
+          </Link>
         </div>
-      </section>
 
-      {/* Latest post */}
-      {latest && (
-        <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
-          <h2 className="text-3xl font-extrabold sm:text-4xl">{t("home.latestPost")}</h2>
-          <Link
-            to={`/blog/${latest.id}`}
-            className="sticker sticker-lift mt-6 grid gap-2 p-6 sm:grid-cols-[auto_1fr] sm:gap-8 sm:p-8"
-          >
-            <div className="flex items-center gap-3 sm:flex-col sm:items-start">
-              <Flower className="h-14 w-14 shrink-0" fill="var(--color-lilac)" />
-              <time dateTime={latest.date} className="hand text-2xl text-ink-soft">
-                {formatPostDate(latest.date, locale)}
-              </time>
-            </div>
-            <div>
-              <h3 className="text-2xl font-extrabold sm:text-3xl">{latest.title}</h3>
-              <p className="mt-3 leading-relaxed text-ink-soft">{excerpt(latest.content, 220)}</p>
-              <span className="link mt-4 inline-block">{t("blog.readMore")} →</span>
-            </div>
-          </Link>
-        </section>
-      )}
+        <div className="board mt-8 rounded-3xl border-[2.5px] border-ink p-4 shadow-sticker sm:p-8">
+          <div className="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
+            {caseStudies.map((study, i) => (
+              <CaseTile key={study.id} studyId={study.id} index={i} />
+            ))}
 
-      {/* Say hi */}
-      <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
-        <div className="sticker relative overflow-hidden bg-sun px-6 py-10 text-center sm:px-10">
-          <Starburst seed={21} spikes={14} fill="var(--color-paper)" className="spin-slow absolute -left-10 -top-10 h-36 w-36 opacity-90" aria-hidden="true" />
-          <Dot fill="var(--color-bubble)" className="absolute -bottom-6 right-10 h-20 w-20" aria-hidden="true" />
-          <h2 className="relative text-3xl font-extrabold sm:text-4xl">{t("home.sayHi")}</h2>
-          <Link to="/contact" className="btn btn-paper relative mt-6 text-lg">
-            {t("home.getInTouch")} →
-          </Link>
+            {proof.map((p, i) => (
+              <Tile key={p.value} tilt={[-1.2, 0.9, -0.5][i % 3]} className={["bg-sun", "bg-bubble", "bg-lilac"][i % 3]}>
+                <div className="p-5">
+                  <span className="block text-5xl font-extrabold">{p.value}</span>
+                  <span className="mt-1 block font-semibold leading-snug">{tr(p.label)}</span>
+                </div>
+              </Tile>
+            ))}
+            <Tile tilt={1.1}>
+              <div className="p-5">
+                <p className="hand text-2xl text-ink-soft">{t("home.workedAt")}</p>
+                <ul className="mt-2 space-y-1">
+                  {experience.map((r) => (
+                    <li key={r.company} className="text-lg font-extrabold leading-tight">
+                      {r.company}
+                    </li>
+                  ))}
+                </ul>
+                <Link to="/about#experience" className="link mt-3 inline-block text-sm">
+                  {t("home.experienceLink")} →
+                </Link>
+              </div>
+            </Tile>
+
+            <Tile tilt={-0.4} tape="var(--color-tomato)" span="sm:col-span-2 lg:col-span-4">
+              <div className="p-5 sm:p-6">
+                <div className="flex flex-wrap items-baseline justify-between gap-3">
+                  <h3 className="text-3xl font-extrabold">{t("home.gamesTitle")}</h3>
+                  <Link to="/projects?tab=games" className="link">
+                    {t("home.allGames")} →
+                  </Link>
+                </div>
+                <p className="mt-2 max-w-2xl text-ink-soft">{t("home.gamesTile")}</p>
+                <ul className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+                  {games.map((g) => (
+                    <li key={g.id}>
+                      <a
+                        href={g.links[0]?.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group block overflow-hidden rounded-xl border-2 border-ink bg-sand transition-transform hover:-translate-y-1 hover:rotate-1"
+                      >
+                        <img
+                          src={g.imageUrl}
+                          alt=""
+                          loading="lazy"
+                          className={`aspect-[4/3] w-full border-b-2 border-ink object-cover ${g.pixelated ? "[image-rendering:pixelated]" : ""}`}
+                          style={g.imageBackground ? { background: g.imageBackground } : undefined}
+                        />
+                        <span className="block truncate px-2.5 py-1.5 text-sm font-bold group-hover:underline">
+                          {tr(g.title)} <span aria-hidden="true">↗</span>
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Tile>
+
+            {latest && (
+              <Tile tilt={0.7} tape="var(--color-lilac)" span="sm:col-span-2">
+                <Link to={`/blog/${latest.id}`} className="group block p-5 sm:p-6">
+                  <p className="hand text-2xl text-ink-soft">
+                    {t("home.latestPost")} ·{" "}
+                    <time dateTime={latest.date}>{formatPostDate(latest.date, locale)}</time>
+                  </p>
+                  <h3 className="mt-1 text-2xl font-extrabold group-hover:underline">{latest.title}</h3>
+                  <p className="mt-2 leading-relaxed text-ink-soft">{excerpt(latest.content, 150)}</p>
+                </Link>
+              </Tile>
+            )}
+            <Tile tilt={-0.9} className="bg-sun" span={latest ? "sm:col-span-2" : "sm:col-span-2 lg:col-span-4"}>
+              <div className="relative overflow-hidden p-5 sm:p-6">
+                <Starburst seed={21} spikes={14} fill="var(--color-paper)" className="spin-slow absolute -right-8 -top-8 h-28 w-28 opacity-80" aria-hidden="true" />
+                <h3 className="relative max-w-sm text-2xl font-extrabold">{t("home.sayHi")}</h3>
+                <p className="relative mt-2 font-semibold">{t("home.available")}</p>
+                <Link to="/contact" className="btn btn-paper relative mt-4">
+                  {t("home.getInTouch")} →
+                </Link>
+              </div>
+            </Tile>
+          </div>
         </div>
       </section>
     </>

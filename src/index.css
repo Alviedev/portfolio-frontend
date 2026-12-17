@@ -198,6 +198,14 @@ h3 {
 .page-in {
   animation: page-in 320ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
 }
+/* During a view transition the browser animates the page itself. */
+[data-vt] .page-in {
+  animation: none;
+}
+::view-transition-group(*) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.3, 1.1, 0.4, 1);
+}
 
 /* Gentle bobbing for the decorative shapes. */
 @keyframes bob {
@@ -296,12 +304,11 @@ h3 {
 
 /* Hand-drawn underlines that draw themselves in as they scroll into view. */
 @keyframes draw-in {
-  from { stroke-dashoffset: 1; }
-  to { stroke-dashoffset: 0; }
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
 }
 @supports (animation-timeline: view()) {
-  .draw-in path {
-    stroke-dasharray: 1;
+  .draw-in {
     animation: draw-in linear both;
     animation-timeline: view();
     animation-range: entry 20% cover 40%;
@@ -324,23 +331,11 @@ h3 {
   box-shadow: var(--shadow-sticker-sm);
 }
 
-/* Project cards pinned to a board: tilted, taped down, and they straighten up when you look. */
+/* Cards pinned to a board: each sits at its own small angle with a strip of tape. They hold still on
+   hover; they're containers for information, not buttons. */
 .pinned {
   position: relative;
   transform: rotate(var(--tilt, 0deg));
-  transition: transform 220ms cubic-bezier(0.3, 1.5, 0.5, 1);
-}
-.pinned:hover,
-.pinned:focus-within {
-  transform: rotate(0deg) translateY(-4px);
-  z-index: 2;
-}
-.pinned:hover > .sticker,
-.pinned:focus-within > .sticker {
-  box-shadow: var(--shadow-sticker-lg);
-}
-.pinned > .sticker {
-  transition: box-shadow 200ms ease;
 }
 .tape {
   position: absolute;
@@ -355,24 +350,9 @@ h3 {
   border-right: 3px dotted rgb(255 252 244 / 0.8);
   pointer-events: none;
 }
-/* A corner that peels up on hover. */
-.peel::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 0;
-  height: 0;
-  background: linear-gradient(315deg, var(--peel-under, var(--color-cream)) 50%, var(--color-sand) 50%);
-  border-top-left-radius: 8px;
-  box-shadow: -2px -2px 0 rgb(30 27 24 / 0.15);
-  transition:
-    width 220ms ease,
-    height 220ms ease;
-}
-.pinned:hover .peel::after {
-  width: 38px;
-  height: 38px;
+/* Faint paper-coloured lines over a solid colour band (case-study headers). */
+.band-lines {
+  background-image: repeating-linear-gradient(-45deg, rgb(255 252 244 / 0.09) 0 2px, transparent 2px 18px);
 }
 
 /* The board the cards are pinned to. */
@@ -396,13 +376,7 @@ h3 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .draw-in path {
+  .draw-in {
     animation: none;
-    stroke-dasharray: none;
-  }
-  .pinned,
-  .pinned:hover,
-  .pinned:focus-within {
-    transition: none;
   }
 }

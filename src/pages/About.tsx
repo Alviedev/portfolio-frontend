@@ -1,8 +1,11 @@
+import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
+import cvUrl from "../assets/cv_Alvaro.pdf";
+import { community, experience } from "../site/experience";
 import { site } from "../site";
 import { useI18n } from "../i18n";
 import PageHeader from "../components/PageHeader";
-import { Blob, Mascot, Starburst } from "../components/Shapes";
+import { Blob, Mascot, Squiggle, Starburst } from "../components/Shapes";
 
 export default function About() {
   const { t, tr } = useI18n();
@@ -51,8 +54,83 @@ export default function About() {
               ))}
             </dl>
           </section>
+          <section className="sticker bg-sun p-6" aria-labelledby="available-title">
+            <h2 id="available-title" className="text-2xl font-extrabold">
+              {t("about.availableTitle")}
+            </h2>
+            <p className="mt-3 leading-relaxed">{t("about.availableBody")}</p>
+            <Link to="/contact" className="btn btn-paper btn-sm mt-4">
+              {t("home.getInTouch")} →
+            </Link>
+          </section>
         </aside>
       </div>
+
+      {/* Experience timeline */}
+      <section id="experience" className="mx-auto mt-16 max-w-6xl scroll-mt-6 px-4 sm:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 className="inline-block text-4xl font-extrabold sm:text-5xl">
+            {t("about.experience")}
+            <Squiggle draw className="mt-1 block h-4 w-full" stroke="var(--color-cobalt)" waves={7} />
+          </h2>
+          <a href={cvUrl} download="Alvaro_Santana_CV.pdf" className="btn btn-sun">
+            {t("about.downloadCv")} ↓
+          </a>
+        </div>
+
+        <ol className="relative mt-10 space-y-8 border-l-[3px] border-dashed border-ink/40 pl-8 sm:ml-4 sm:pl-12">
+          {experience.map((role, i) => (
+            <li key={role.company} className="relative">
+              <span
+                className={`absolute -left-[2.85rem] top-5 h-6 w-6 rounded-full border-[2.5px] border-ink sm:-left-[3.85rem] ${
+                  ["bg-cobalt", "bg-tomato", "bg-leaf"][i % 3]
+                }`}
+                aria-hidden="true"
+              />
+              <div className="sticker p-6">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <h3 className="text-2xl font-extrabold">
+                    {role.company}
+                    <span className="ml-2 text-lg font-semibold text-ink-soft">· {tr(role.title)}</span>
+                  </h3>
+                  <span className="hand text-2xl text-ink-soft">{tr(role.dates)}</span>
+                </div>
+                <ul className="mt-4 space-y-2.5 leading-relaxed">
+                  {role.points.map((point) => (
+                    <li key={tr(point)} className="relative pl-5">
+                      <span className="absolute left-0 top-[0.55em] h-2 w-2 rotate-45 bg-tomato" aria-hidden="true" />
+                      {tr(point)}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <div className="mt-12 grid gap-6 md:grid-cols-2">
+          <section className="sticker p-6" aria-labelledby="community-title">
+            <h3 id="community-title" className="text-2xl font-extrabold">
+              {t("about.community.title")}
+            </h3>
+            <ul className="mt-4 space-y-2.5 leading-relaxed">
+              {community.map((c) => (
+                <li key={tr(c)} className="relative pl-5">
+                  <span className="absolute left-0 top-[0.55em] h-2 w-2 rotate-45 bg-leaf" aria-hidden="true" />
+                  {tr(c)}
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section className="sticker p-6" aria-labelledby="education-title">
+            <h3 id="education-title" className="text-2xl font-extrabold">
+              {t("about.studied")}
+            </h3>
+            <p className="mt-4 font-semibold">{tr(site.facts.find((f) => f.label === "about.studied")!.value)}</p>
+            <p className="mt-1 text-ink-soft">2017 – 2022</p>
+          </section>
+        </div>
+      </section>
     </>
   );
 }

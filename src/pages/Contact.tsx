@@ -36,7 +36,24 @@ export default function Contact() {
           </span>
         </a>
 
-        <ul className="mt-8 grid grid-cols-2 gap-6 md:grid-cols-4">
+        <div className="mt-8 grid gap-6 md:grid-cols-2">
+          {(
+            [
+              ["contact.freelanceTitle", "contact.freelanceBody", "bg-cobalt"],
+              ["contact.collabTitle", "contact.collabBody", "bg-tomato"],
+            ] as const
+          ).map(([title, body, color], i) => (
+            <section key={title} className="pinned flex" style={{ ["--tilt" as string]: `${i ? 0.8 : -0.8}deg` }}>
+              <div className="sticker w-full overflow-hidden">
+                <h2 className={`border-b-[2.5px] border-ink px-6 py-3 text-2xl font-extrabold text-paper ${color}`}>{t(title)}</h2>
+                <p className="p-6 text-lg leading-relaxed">{t(body)}</p>
+              </div>
+            </section>
+          ))}
+        </div>
+
+        <p className="mt-12 text-lg text-ink-soft">{t("contact.elsewhere")}</p>
+        <ul className="mt-4 grid grid-cols-2 gap-6 md:grid-cols-4">
           {site.contactLinks.map(({ label, url, icon: Icon }, i) => (
             <li key={url}>
               <a

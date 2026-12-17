@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { site } from "../site";
@@ -15,13 +15,11 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { to: "/", key: "nav.home", end: true },
-  { to: "/about", key: "nav.about" },
   { to: "/projects", key: "nav.projects" },
+  { to: "/about", key: "nav.about" },
   // In dev, "Manage" lives under /blog, so only highlight Blog on exactly /blog there.
   { to: "/blog", key: "nav.blog", end: import.meta.env.DEV },
   ...(import.meta.env.DEV ? [{ to: "/blog/manage", key: "nav.manage" as const, devOnly: true }] : []),
-  { to: "/cv", key: "nav.cv" },
   { to: "/contact", key: "nav.contact" },
 ];
 
@@ -60,12 +58,16 @@ function LanguageSwitch() {
 
 export default function Layout() {
   const { t, lang } = useI18n();
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
 
-  // New page starts at the top (otherwise opening a post keeps the list's scroll offset).
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+  // New page starts at the top (otherwise opening a post keeps the list's scroll offset), unless
+  // the link points at a section (/about#experience).
+  // Layout effect, so it runs before a view transition takes its "after" snapshot.
+  useLayoutEffect(() => {
+    const target = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+    if (target) target.scrollIntoView();
+    else window.scrollTo(0, 0);
+  }, [pathname, hash]);
 
   return (
     <div className="flex min-h-screen flex-col">

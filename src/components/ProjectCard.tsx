@@ -1,5 +1,7 @@
 import type { Accent, Project } from "../site/types";
+import TransitionLink from "./TransitionLink";
 import { useI18n } from "../i18n";
+import { findCaseStudy } from "../site/caseStudies";
 
 const accentBg: Record<Accent, string> = {
   blue: "bg-cobalt",
@@ -22,14 +24,17 @@ export default function ProjectCard({ project, accent = "blue", index = 0 }: { p
   return (
     <div
       className="pinned flex"
-      style={{ ["--tilt" as string]: `${tilts[index % tilts.length]}deg`, ["--peel-under" as string]: "var(--color-paper)" }}
+      style={{ ["--tilt" as string]: `${tilts[index % tilts.length]}deg` }}
     >
       <span
         className="tape"
         aria-hidden="true"
         style={{ ["--tape" as string]: tapes[index % tapes.length], ["--tape-r" as string]: `${index % 2 ? 4 : -3}deg` }}
       />
-    <article className="sticker peel relative flex w-full flex-col overflow-hidden">
+    <article
+      className="sticker relative flex w-full flex-col overflow-hidden"
+      style={findCaseStudy(project.id) ? { viewTransitionName: `case-${project.id}` } : undefined}
+    >
       {imageUrl ? (
         <div
           className="relative border-b-[2.5px] border-ink"
@@ -83,6 +88,11 @@ export default function ProjectCard({ project, accent = "blue", index = 0 }: { p
 
         <div className="flex-grow" />
         <div className="mt-5 flex flex-wrap gap-2.5">
+          {findCaseStudy(project.id) && (
+            <TransitionLink to={`/projects/${project.id}`} className={`btn btn-sm ${accent === "red" ? "btn-tomato" : "btn-cobalt"}`}>
+              {t("caseStudy.read")} →
+            </TransitionLink>
+          )}
           {links.map((link) => (
             <a
               key={link.url}

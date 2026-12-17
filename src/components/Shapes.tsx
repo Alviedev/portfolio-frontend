@@ -67,7 +67,7 @@ export function Squiggle({ stroke = "var(--color-tomato)", waves = 6, strokeWidt
   for (let i = 0; i < waves; i++) d += ` q5 -8 10 0 t10 0`;
   return (
     <Svg viewBox={`0 0 ${w + 6} 20`} preserveAspectRatio="none" className={`${draw ? "draw-in " : ""}${className}`} {...rest}>
-      <path d={d} pathLength={1} fill="none" stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      <path d={d} fill="none" stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
     </Svg>
   );
 }
