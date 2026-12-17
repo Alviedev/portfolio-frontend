@@ -10,13 +10,26 @@ const accentBg: Record<Accent, string> = {
   lilac: "bg-lilac",
 };
 
-export default function ProjectCard({ project, accent = "blue" }: { project: Project; accent?: Accent }) {
+// Each card sits at its own small angle, with its own strip of tape. Kept small so text stays easy to read.
+const tilts = [-1.4, 1.1, 0.6, -1, 1.5, -0.7, 0.9, -1.2];
+const tapes = ["var(--color-sun)", "var(--color-bubble)", "var(--color-leaf)", "var(--color-lilac)", "var(--color-cobalt)", "var(--color-tomato)"];
+
+export default function ProjectCard({ project, accent = "blue", index = 0 }: { project: Project; accent?: Accent; index?: number }) {
   const { tr, t } = useI18n();
   const { title, description, imageUrl, pixelated, contain, imageBackground, tags, highlights, links } = project;
   const titleText = tr(title);
 
   return (
-    <article className="sticker sticker-lift flex flex-col overflow-hidden">
+    <div
+      className="pinned flex"
+      style={{ ["--tilt" as string]: `${tilts[index % tilts.length]}deg`, ["--peel-under" as string]: "var(--color-paper)" }}
+    >
+      <span
+        className="tape"
+        aria-hidden="true"
+        style={{ ["--tape" as string]: tapes[index % tapes.length], ["--tape-r" as string]: `${index % 2 ? 4 : -3}deg` }}
+      />
+    <article className="sticker peel relative flex w-full flex-col overflow-hidden">
       {imageUrl ? (
         <div
           className="relative border-b-[2.5px] border-ink"
@@ -84,5 +97,6 @@ export default function ProjectCard({ project, accent = "blue" }: { project: Pro
         </div>
       </div>
     </article>
+    </div>
   );
 }

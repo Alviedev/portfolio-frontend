@@ -25,6 +25,8 @@ const navItems: NavItem[] = [
   { to: "/contact", key: "nav.contact" },
 ];
 
+const navTilts = [-3, 2.5, -2, 3, -2.5, 2, -3, 2.5];
+
 const descriptions = {
   en: "Alvaro Santana: software engineer with 5+ years of full-stack web work, and a game developer who makes small games in Godot and PICO-8.",
   es: "Alvaro Santana: ingeniero de software con más de 5 años de experiencia full-stack, y desarrollador de videojuegos pequeños en Godot y PICO-8.",
@@ -92,13 +94,14 @@ export default function Layout() {
 
           <nav aria-label={t("nav.label")} className="order-3 -mx-4 w-[calc(100%+2rem)] overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:order-2 sm:mx-0 sm:ml-auto sm:w-auto sm:px-0">
             <ul className="flex items-center gap-1.5 whitespace-nowrap py-1">
-              {navItems.map((item) => (
+              {navItems.map((item, i) => (
                 <li key={item.to}>
                   <NavLink
                     to={item.to}
                     end={item.end}
+                    style={{ ["--tilt" as string]: `${navTilts[i % navTilts.length]}deg` }}
                     className={({ isActive }) =>
-                      `block rounded-full border-2 px-3 py-1 text-[0.95rem] font-semibold transition-colors ${
+                      `nav-sticker block rounded-full border-2 px-3 py-1 text-[0.95rem] font-semibold transition-colors ${
                         item.devOnly
                           ? "border-dashed border-ink/60 text-ink-soft hover:border-ink hover:text-ink"
                           : isActive

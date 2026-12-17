@@ -2,11 +2,12 @@ import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { useI18n } from "../i18n";
 import { Blob, Mascot } from "../components/Shapes";
+import SunnyRun from "../components/SunnyRun";
 
 export default function NotFound() {
   const { t } = useI18n();
   return (
-    <div className="mx-auto max-w-xl px-4 py-20 text-center">
+    <div className="mx-auto max-w-2xl px-4 py-16 text-center">
       <Helmet>
         <title>404</title>
         <meta name="robots" content="noindex" />
@@ -21,6 +22,10 @@ export default function NotFound() {
       <Link to="/" className="btn btn-sun mt-8 text-lg">
         ← {t("notFound.home")}
       </Link>
+      <p className="hand mt-14 -rotate-2 text-3xl text-ink-soft">{t("notFound.whileHere")}</p>
+      <div className="mt-4">
+        <SunnyRun />
+      </div>
     </div>
   );
 }

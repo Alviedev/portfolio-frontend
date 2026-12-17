@@ -60,13 +60,14 @@ export function HalfMoon({ fill = "var(--color-tomato)", outline = true, ...rest
 }
 
 /** A thick wavy line. Stretch it with width; it keeps its stroke weight. */
-export function Squiggle({ stroke = "var(--color-tomato)", waves = 6, strokeWidth = 5, ...rest }: SVGProps<SVGSVGElement> & { waves?: number }) {
+/** With `draw`, the line draws itself in as it scrolls into view (browsers with scroll timelines). */
+export function Squiggle({ stroke = "var(--color-tomato)", waves = 6, strokeWidth = 5, draw = false, className = "", ...rest }: SVGProps<SVGSVGElement> & { waves?: number; draw?: boolean }) {
   const w = waves * 20;
   let d = "M3 10";
   for (let i = 0; i < waves; i++) d += ` q5 -8 10 0 t10 0`;
   return (
-    <Svg viewBox={`0 0 ${w + 6} 20`} preserveAspectRatio="none" {...rest}>
-      <path d={d} fill="none" stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+    <Svg viewBox={`0 0 ${w + 6} 20`} preserveAspectRatio="none" className={`${draw ? "draw-in " : ""}${className}`} {...rest}>
+      <path d={d} pathLength={1} fill="none" stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
     </Svg>
   );
 }
@@ -84,8 +85,24 @@ export function Stripes({ className = "" }: { className?: string }) {
 }
 
 /** Sunny, the site's mascot: a wobbly paper-cut sun with a face. */
-export function Mascot({ mood = "happy", className = "", title }: { mood?: "happy" | "wink" | "oops"; className?: string; title?: string }) {
+export function Mascot({
+  mood = "happy",
+  className = "",
+  title,
+  blink = false,
+}: {
+  mood?: "happy" | "wink" | "oops";
+  className?: string;
+  title?: string;
+  blink?: boolean;
+}) {
   const body = starburstPath(11, 0.74, 7);
+  const eye = (cx: number) =>
+    blink ? (
+      <path d={`M${cx - 3} 47.5 h6`} fill="none" stroke={INK} strokeWidth={2.6} strokeLinecap="round" />
+    ) : (
+      <ellipse cx={cx} cy="47" rx="2.6" ry="3.8" fill={INK} />
+    );
   return (
     <svg viewBox="0 0 100 100" className={className} role={title ? "img" : undefined} aria-hidden={title ? undefined : true} aria-label={title}>
       <path d={body} fill="var(--color-sun)" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
@@ -94,11 +111,11 @@ export function Mascot({ mood = "happy", className = "", title }: { mood?: "happ
       <ellipse cx="36.5" cy="58" rx="4.5" ry="3" fill="var(--color-bubble)" />
       <ellipse cx="63.5" cy="58" rx="4.5" ry="3" fill="var(--color-bubble)" />
       {/* eyes */}
-      <ellipse cx="42" cy="47" rx="2.6" ry="3.8" fill={INK} />
+      {eye(42)}
       {mood === "wink" ? (
         <path d="M55 47.5 q3 -3 6 0" fill="none" stroke={INK} strokeWidth={2.6} strokeLinecap="round" />
       ) : (
-        <ellipse cx="58" cy="47" rx="2.6" ry="3.8" fill={INK} />
+        eye(58)
       )}
       {/* mouth */}
       {mood === "oops" ? (

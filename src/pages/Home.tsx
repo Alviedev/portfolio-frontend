@@ -5,7 +5,8 @@ import { useI18n } from "../i18n";
 import { blogPosts } from "../data/posts";
 import { excerpt } from "../lib/bbcode";
 import { formatPostDate } from "../lib/postMeta";
-import { Blob, Dot, Flower, HalfMoon, Mascot, Squiggle, Starburst } from "../components/Shapes";
+import { Blob, Dot, Flower, HalfMoon, Squiggle, Starburst } from "../components/Shapes";
+import { LiveMascot } from "../components/LiveMascot";
 import type { Project } from "../site/types";
 
 function findProject(tabId: string, projectId: string): Project | undefined {
@@ -95,10 +96,10 @@ export default function Home() {
             </div>
           </div>
 
-          {/* A little paper-cut collage around the mascot. */}
+          {/* A little paper-cut collage around Sunny. */}
           <div className="relative mx-auto aspect-square w-full max-w-[22rem]" aria-hidden="true">
             <Blob seed={11} className="absolute inset-[6%] h-[88%] w-[88%]" fill="var(--color-lilac)" />
-            <Mascot className="absolute inset-[16%] h-[68%] w-[68%] drop-shadow-[5px_5px_0_var(--color-ink)]" />
+            <LiveMascot className="absolute inset-[16%] h-[68%] w-[68%]" />
             <Flower className="bob absolute -left-2 top-2 h-20 w-20" style={{ ["--r" as string]: "-12deg" }} />
             <Starburst seed={4} spikes={8} fill="var(--color-leaf)" className="bob absolute -right-1 top-6 h-14 w-14" style={{ ["--d" as string]: "-1.5s" }} />
             <Dot className="bob absolute bottom-6 left-4 h-10 w-10" fill="var(--color-cobalt)" style={{ ["--d" as string]: "-3s" }} />
@@ -112,7 +113,7 @@ export default function Home() {
       <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
         <h2 className="text-4xl font-extrabold sm:text-5xl">
           {t("home.twoSides")}
-          <Squiggle className="mt-1 block h-4 w-48" stroke="var(--color-leaf)" waves={7} />
+          <Squiggle draw className="mt-1 block h-4 w-48" stroke="var(--color-leaf)" waves={7} />
         </h2>
         <div className="mt-10 grid gap-8 md:grid-cols-2">
           <SidePanel

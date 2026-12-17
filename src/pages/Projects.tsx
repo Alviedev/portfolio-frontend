@@ -73,12 +73,7 @@ export default function Projects() {
       />
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div
-          role="tablist"
-          aria-label={t("projects.tabsLabel")}
-          className="inline-flex gap-1 rounded-full border-[2.5px] border-ink bg-paper p-1 shadow-sticker-sm"
-          onKeyDown={onKeyDown}
-        >
+        <div role="tablist" aria-label={t("projects.tabsLabel")} className="flex items-end gap-2 pl-4 sm:pl-8" onKeyDown={onKeyDown}>
           {tabs.map((tab, i) => {
             const selected = tab === active;
             return (
@@ -94,20 +89,30 @@ export default function Projects() {
                 aria-controls={`panel-${tab.id}`}
                 tabIndex={selected ? 0 : -1}
                 onClick={() => select(i)}
-                className={`rounded-full px-5 py-2 text-lg font-bold transition-colors ${
-                  selected ? accentClasses[tab.accent] : "text-ink hover:bg-sand"
+                className={`folder-tab relative -mb-[2.5px] rounded-t-2xl border-[2.5px] border-ink px-5 pb-3 pt-2.5 text-lg font-bold sm:px-7 ${
+                  selected ? "z-10 border-b-paper bg-paper" : "bg-sand text-ink hover:bg-cream"
                 }`}
               >
-                {tr(tab.label)}
-                <span className={`ml-2 text-sm ${selected ? "opacity-80" : "text-ink-soft"}`}>{tab.projects.length}</span>
+                <span
+                  className={`absolute inset-x-3 top-1.5 h-1.5 rounded-full border-2 border-ink ${accentClasses[tab.accent]}`}
+                  aria-hidden="true"
+                />
+                <span className="mt-1.5 inline-block">{tr(tab.label)}</span>
+                <span className="hand ml-2 text-xl text-ink-soft">×{tab.projects.length}</span>
               </button>
             );
           })}
         </div>
 
-        <div role="tabpanel" id={`panel-${active.id}`} aria-labelledby={`tab-${active.id}`} tabIndex={0} className="mt-8 rounded-3xl">
+        <div
+          role="tabpanel"
+          id={`panel-${active.id}`}
+          aria-labelledby={`tab-${active.id}`}
+          tabIndex={0}
+          className="board relative rounded-3xl border-[2.5px] border-ink px-4 pb-10 pt-8 shadow-sticker sm:px-10 sm:pt-10"
+        >
           {active.intro && (
-            <p className="mb-8 text-lg text-ink-soft">
+            <p className="mb-10 text-lg text-ink-soft">
               {tr(active.intro)}{" "}
               {active.introLink && (
                 <a href={active.introLink.url} target="_blank" rel="noopener noreferrer" className="link">
@@ -116,9 +121,9 @@ export default function Projects() {
               )}
             </p>
           )}
-          <div key={active.id} className="page-in grid grid-cols-1 gap-8 md:grid-cols-2">
-            {active.projects.map((project) => (
-              <ProjectCard key={project.id} project={project} accent={active.accent} />
+          <div key={active.id} className="page-in grid grid-cols-1 gap-x-10 gap-y-12 md:grid-cols-2">
+            {active.projects.map((project, i) => (
+              <ProjectCard key={project.id} project={project} accent={active.accent} index={i} />
             ))}
           </div>
         </div>

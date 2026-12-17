@@ -95,6 +95,15 @@ export const ui = {
     es: "Esta página se fue a pasear. Volvamos a algún lugar divertido.",
   },
   "notFound.home": { en: "Back home", es: "Volver al inicio" },
+  "notFound.gameLabel": {
+    en: "A tiny game: help Sunny jump over the flowers. Press Space or tap to jump.",
+    es: "Un minijuego: ayuda a Sunny a saltar las flores. Presiona Espacio o toca para saltar.",
+  },
+  "notFound.gameStart": { en: "Space or tap to play", es: "Espacio o toca para jugar" },
+  "notFound.gameOver": { en: "Oops! Again?", es: "¡Ups! ¿Otra vez?" },
+  "notFound.gameScore": { en: "Score", es: "Puntos" },
+  "notFound.gameBest": { en: "Best", es: "Récord" },
+  "notFound.whileHere": { en: "While you're here…", es: "Ya que estás aquí…" },
 
   // Footer
   "footer.made": { en: "Made by hand in Monterrey", es: "Hecho a mano en Monterrey" },

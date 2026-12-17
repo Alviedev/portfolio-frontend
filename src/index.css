@@ -291,3 +291,118 @@ h3 {
   border: 2.5px solid var(--color-ink);
   margin: 1.5em 0;
 }
+
+/* ---------- Play ---------- */
+
+/* Hand-drawn underlines that draw themselves in as they scroll into view. */
+@keyframes draw-in {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@supports (animation-timeline: view()) {
+  .draw-in path {
+    stroke-dasharray: 1;
+    animation: draw-in linear both;
+    animation-timeline: view();
+    animation-range: entry 20% cover 40%;
+  }
+}
+
+/* Nav items are little stickers, each stuck on at its own angle. */
+.nav-sticker {
+  transition:
+    transform 200ms cubic-bezier(0.3, 1.6, 0.5, 1),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+.nav-sticker:hover {
+  transform: rotate(var(--tilt, 0deg)) translateY(-2px);
+}
+.nav-sticker[aria-current="page"] {
+  transform: rotate(var(--tilt, 0deg));
+  box-shadow: var(--shadow-sticker-sm);
+}
+
+/* Project cards pinned to a board: tilted, taped down, and they straighten up when you look. */
+.pinned {
+  position: relative;
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 220ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.pinned:hover,
+.pinned:focus-within {
+  transform: rotate(0deg) translateY(-4px);
+  z-index: 2;
+}
+.pinned:hover > .sticker,
+.pinned:focus-within > .sticker {
+  box-shadow: var(--shadow-sticker-lg);
+}
+.pinned > .sticker {
+  transition: box-shadow 200ms ease;
+}
+.tape {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  z-index: 3;
+  width: 104px;
+  height: 28px;
+  transform: translateX(-50%) rotate(var(--tape-r, -3deg));
+  background: color-mix(in srgb, var(--tape, var(--color-sun)) 75%, transparent);
+  border-left: 3px dotted rgb(255 252 244 / 0.8);
+  border-right: 3px dotted rgb(255 252 244 / 0.8);
+  pointer-events: none;
+}
+/* A corner that peels up on hover. */
+.peel::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  background: linear-gradient(315deg, var(--peel-under, var(--color-cream)) 50%, var(--color-sand) 50%);
+  border-top-left-radius: 8px;
+  box-shadow: -2px -2px 0 rgb(30 27 24 / 0.15);
+  transition:
+    width 220ms ease,
+    height 220ms ease;
+}
+.pinned:hover .peel::after {
+  width: 38px;
+  height: 38px;
+}
+
+/* The board the cards are pinned to. */
+.board {
+  background-color: var(--color-paper);
+  background-image: radial-gradient(rgb(30 27 24 / 0.13) 1.4px, transparent 1.5px);
+  background-size: 22px 22px;
+}
+
+/* Folder tabs on Projects. */
+.folder-tab {
+  transition:
+    transform 180ms cubic-bezier(0.3, 1.6, 0.5, 1),
+    background-color 150ms ease;
+}
+.folder-tab[aria-selected="false"] {
+  transform: translateY(8px);
+}
+.folder-tab[aria-selected="false"]:hover {
+  transform: translateY(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .draw-in path {
+    animation: none;
+    stroke-dasharray: none;
+  }
+  .pinned,
+  .pinned:hover,
+  .pinned:focus-within {
+    transition: none;
+  }
+}
