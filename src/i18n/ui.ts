@@ -43,6 +43,7 @@ export const ui = {
     en: "Small games in Godot and PICO-8, mostly made at game jams with friends.",
     es: "Juegos pequeños en Godot y PICO-8, casi todos hechos en game jams con amigos.",
   },
+  "home.blogAside": { en: "I also write now and then. Latest:", es: "También escribo de vez en cuando. Lo último:" },
   "home.workedAt": { en: "Where I've worked", es: "Dónde he trabajado" },
   "home.proofTitle": { en: "The short version", es: "La versión corta" },
   "home.experienceLink": { en: "Full experience", es: "Experiencia completa" },

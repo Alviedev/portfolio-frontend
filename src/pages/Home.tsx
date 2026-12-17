@@ -3,8 +3,6 @@ import { Link } from "react-router-dom";
 import { site } from "../site";
 import { useI18n } from "../i18n";
 import { blogPosts } from "../data/posts";
-import { excerpt } from "../lib/bbcode";
-import { formatPostDate } from "../lib/postMeta";
 import { Blob, Dot, Flower, HalfMoon, Squiggle, Starburst } from "../components/Shapes";
 import { LiveMascot } from "../components/LiveMascot";
 import { experience, proof } from "../site/experience";
@@ -81,7 +79,7 @@ function CaseTile({ studyId, index }: { studyId: string; index: number }) {
 }
 
 export default function Home() {
-  const { t, tr, locale } = useI18n();
+  const { t, tr } = useI18n();
   const latest = blogPosts[0];
   const [firstName, ...rest] = site.name.split(" ");
 
@@ -209,19 +207,7 @@ export default function Home() {
               </div>
             </Tile>
 
-            {latest && (
-              <Tile tilt={0.7} tape="var(--color-lilac)" span="sm:col-span-2">
-                <Link to={`/blog/${latest.id}`} className="group block p-5 sm:p-6">
-                  <p className="hand text-2xl text-ink-soft">
-                    {t("home.latestPost")} ·{" "}
-                    <time dateTime={latest.date}>{formatPostDate(latest.date, locale)}</time>
-                  </p>
-                  <h3 className="mt-1 text-2xl font-extrabold group-hover:underline">{latest.title}</h3>
-                  <p className="mt-2 leading-relaxed text-ink-soft">{excerpt(latest.content, 150)}</p>
-                </Link>
-              </Tile>
-            )}
-            <Tile tilt={-0.9} className="bg-sun" span={latest ? "sm:col-span-2" : "sm:col-span-2 lg:col-span-4"}>
+            <Tile tilt={-0.5} className="bg-sun" span="sm:col-span-2 lg:col-span-4">
               <div className="relative overflow-hidden p-5 sm:p-6">
                 <Starburst seed={21} spikes={14} fill="var(--color-paper)" className="spin-slow absolute -right-8 -top-8 h-28 w-28 opacity-80" aria-hidden="true" />
                 <h3 className="relative max-w-sm text-2xl font-extrabold">{t("home.sayHi")}</h3>
@@ -233,6 +219,16 @@ export default function Home() {
             </Tile>
           </div>
         </div>
+
+        {/* The blog, kept off the board on purpose: a side thing, not part of the work. */}
+        {latest && (
+          <p className="mt-12 text-center text-ink-soft">
+            <span className="hand text-2xl">{t("home.blogAside")}</span>{" "}
+            <Link to={`/blog/${latest.id}`} className="link">
+              {latest.title}
+            </Link>
+          </p>
+        )}
       </section>
     </>
   );

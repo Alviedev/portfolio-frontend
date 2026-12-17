@@ -17,8 +17,6 @@ interface NavItem {
 const navItems: NavItem[] = [
   { to: "/projects", key: "nav.projects" },
   { to: "/about", key: "nav.about" },
-  // In dev, "Manage" lives under /blog, so only highlight Blog on exactly /blog there.
-  { to: "/blog", key: "nav.blog", end: import.meta.env.DEV },
   ...(import.meta.env.DEV ? [{ to: "/blog/manage", key: "nav.manage" as const, devOnly: true }] : []),
   { to: "/contact", key: "nav.contact" },
 ];
@@ -137,6 +135,18 @@ export default function Layout() {
               <br />© {new Date().getFullYear()} {site.name}
             </p>
           </div>
+          <ul className="flex items-center gap-5 text-sm font-semibold">
+            <li>
+              <Link to="/blog" className="underline decoration-2 underline-offset-4 hover:decoration-wavy">
+                {t("nav.blog")}
+              </Link>
+            </li>
+            <li>
+              <Link to="/cv" className="underline decoration-2 underline-offset-4 hover:decoration-wavy">
+                {t("nav.cv")}
+              </Link>
+            </li>
+          </ul>
           <ul className="flex items-center gap-2">
             {site.contactLinks.map(({ label, url, icon: Icon }) => (
               <li key={url}>
