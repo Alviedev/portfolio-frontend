@@ -1,0 +1,20 @@
+# Security headers for every response, applied by Cloudflare Pages (and by scripts/serve-dist.mjs
+# in the smoke test, so a header that breaks the site fails the test before it ships).
+#
+# Content-Security-Policy, by directive:
+#   script-src  'unsafe-inline' is needed: React Router writes small inline scripts into each
+#               pre-rendered page to start the app. Cloudflare's analytics beacon is allowed too.
+#   style-src   'unsafe-inline' for the style attributes components set (tilts, colours).
+#   img-src     two game thumbnails still load from itch.io.
+#   frame-src   the CV page shows the PDF from this site in an iframe.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://img.itch.zone; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+
+# Built files have content hashes in their names, so they can be cached for a year.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

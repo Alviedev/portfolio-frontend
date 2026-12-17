@@ -102,14 +102,17 @@ and to a game dev in five seconds.
 
 ## Phase 4: Checks and upkeep (1 day)
 
-- [ ] **GitHub Actions on every push:** lint, `tsc` and the build.
-- [ ] **Playwright smoke test:** every route and both Projects tabs render, has a title and description,
-      and has no console errors. Check broken links on a schedule.
+- [x] **GitHub Actions on every push** (`.github/workflows/checks.yml`): lint, typecheck, build,
+      then the smoke test.
+- [x] **Playwright smoke test** (`tests/smoke.spec.ts`, `npm test` after a build): all 20 pages on
+      desktop and phone sizes, with pre-rendered content, title, description, canonical, preview image,
+      no sideways overflow and no console errors or CSP violations; the 404, language switch, games
+      tab, sitemap and robots.txt. Not done: checking outside links on a schedule.
 - [ ] Renovate or Dependabot, grouped weekly. Plan the major upgrades (Vite 8, ESLint 10) as
       their own PRs.
 - [ ] Cloudflare Web Analytics, which needs no cookies or consent banner.
-- [ ] Security headers in Cloudflare Pages `_headers`: CSP, `Referrer-Policy`,
-      `X-Content-Type-Options`.
+- [x] Security headers in `public/_headers`: CSP, `Referrer-Policy`, `X-Content-Type-Options`,
+      `X-Frame-Options`, `Permissions-Policy`, and long caching for hashed assets.
 
 ---
 

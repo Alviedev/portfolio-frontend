@@ -1,0 +1,102 @@
+import { expect, test, type Page } from "@playwright/test";
+import { allPaths } from "../react-router.config";
+
+const SITE_URL = "https://alvie.dev";
+const isSpanish = (p: string) => p === "/es" || p.startsWith("/es/");
+
+/** Collects everything that went wrong while a page was open: script errors, console errors
+ *  (which include Content-Security-Policy violations) and failed requests to this site. */
+function watchForProblems(page: Page) {
+  const problems: string[] = [];
+  page.on("pageerror", (e) => problems.push(`script error: ${e.message}`));
+  page.on("console", (m) => {
+    if (m.type() === "error") problems.push(`console: ${m.text()}`);
+  });
+  page.on("response", (r) => {
+    const url = new URL(r.url());
+    if (url.hostname === "localhost" && r.status() >= 400 && r.request().resourceType() !== "document") {
+      problems.push(`${r.status()} for ${url.pathname}`);
+    }
+  });
+  return problems;
+}
+
+for (const path of allPaths) {
+  test(`page ${path}`, async ({ page, request }) => {
+    // The HTML arrives with the content already in it, before any JavaScript runs.
+    const raw = await request.get(path);
+    expect(raw.status()).toBe(200);
+    const html = await raw.text();
+    expect(html, "pre-rendered <h1>").toMatch(/<h1[\s>]/);
+    expect(html).toContain(`<html lang="${isSpanish(path) ? "es" : "en"}"`);
+    expect(raw.headers()["content-security-policy"], "security headers").toBeTruthy();
+
+    const problems = watchForProblems(page);
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+
+    // Still on the same page after the app starts (no redirect away from the language in the URL).
+    expect(new URL(page.url()).pathname.replace(/\/$/, "") || "/").toBe(path);
+    await expect(page).toHaveTitle(/Alvie/);
+    await expect(page.locator("h1").first()).toBeVisible();
+
+    const description = await page.locator('meta[name="description"]').getAttribute("content");
+    expect(description?.length ?? 0, "description length").toBeGreaterThan(50);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", SITE_URL + path);
+    await expect(page.locator('link[rel="alternate"][hreflang="es"]')).toHaveCount(1);
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /^https:\/\/alvie\.dev\/og\/.+\.png$/);
+
+    // Nothing sticks out sideways on a phone.
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, "horizontal overflow in px").toBeLessThanOrEqual(1);
+
+    expect(problems).toEqual([]);
+  });
+}
+
+test("preview images exist for every page", async ({ page, request }) => {
+  const images = new Set<string>();
+  for (const path of allPaths) {
+    const html = await (await request.get(path)).text();
+    const match = html.match(/property="og:image" content="https:\/\/alvie\.dev([^"]+)"/);
+    expect(match, `og:image on ${path}`).not.toBeNull();
+    images.add(match![1]);
+  }
+  for (const image of images) {
+    const r = await page.request.get(image);
+    expect(r.status(), image).toBe(200);
+    expect(r.headers()["content-type"]).toBe("image/png");
+  }
+});
+
+test("unknown URLs get a real 404 with the game", async ({ page }) => {
+  const problems = watchForProblems(page);
+  const response = await page.goto("/this-page-does-not-exist");
+  expect(response?.status()).toBe(404);
+  await expect(page).toHaveTitle(/404/);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+  await expect(page.locator("canvas")).toBeVisible();
+  expect(problems.filter((p) => !p.includes("404"))).toEqual([]);
+});
+
+test("the language switch moves between /about and /es/about", async ({ page }) => {
+  await page.goto("/about");
+  await page.getByRole("button", { name: "ES", exact: true }).click();
+  await expect(page).toHaveURL(/\/es\/about$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "es");
+  await page.getByRole("button", { name: "EN", exact: true }).click();
+  await expect(page).toHaveURL(/\/about$/);
+});
+
+test("the games tab on Projects shows games", async ({ page }) => {
+  await page.goto("/projects?tab=games");
+  await expect(page.getByRole("tab", { selected: true })).toContainText(/games/i);
+  await expect(page.locator('[role="tabpanel"] article').first()).toBeVisible();
+});
+
+test("sitemap and robots.txt list the site", async ({ request }) => {
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  for (const path of allPaths) expect(sitemap).toContain(`<loc>${SITE_URL}${path}</loc>`);
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`);
+});

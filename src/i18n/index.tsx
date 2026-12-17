@@ -50,8 +50,9 @@ const I18nContext = createContext<I18n | null>(null);
 
 /**
  * The language comes from the URL (/es/... is Spanish), so every page has one fixed language and
- * can be pre-rendered. On a visitor's first page, a saved choice, ?lang=, or a Spanish browser sends
- * them to the matching URL once; after that, links keep them in their language.
+ * can be pre-rendered. A Spanish URL always stays Spanish, so shared links and crawlers get the
+ * language the link says. On an English first page, a saved choice of Spanish or a Spanish browser
+ * moves the visitor to /es once; ?lang= overrides either way. After that, links keep the language.
  */
 export function I18nProvider({ children }: { children: ReactNode }) {
   const { pathname, search, hash } = useLocation();
@@ -70,11 +71,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     [lang, navigate, pathname, search, hash],
   );
 
-  // Once, on arrival: pick the visitor's language if the URL they landed on isn't it.
+  // Once, on arrival: an English page may be the default rather than a choice, so check the visitor.
   useEffect(() => {
     const params = new URLSearchParams(search);
     const fromUrl = params.get("lang");
-    const wanted = isLang(fromUrl) ? fromUrl : (storedLang() ?? browserLang());
+    const wanted = isLang(fromUrl) ? fromUrl : lang === "en" ? (storedLang() ?? browserLang()) : lang;
     if (isLang(fromUrl)) params.delete("lang");
     if (wanted !== lang || isLang(fromUrl)) {
       const query = params.toString();

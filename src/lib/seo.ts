@@ -87,6 +87,10 @@ export const pageDescriptions = {
     en: "Software and games by Alvie: case studies, production side projects and game jam games.",
     es: "Software y videojuegos de Alvie: casos de estudio, proyectos en producción y juegos de game jams.",
   },
+  blog: {
+    en: "Alvie's blog: long-form posts on tokusatsu, games and whatever else I'm thinking about, in English and Spanish.",
+    es: "El blog de Alvie: textos largos sobre tokusatsu, videojuegos y lo que se me ocurra, en inglés y español.",
+  },
   cv: {
     en: "Alvie's one-page CV (Alvaro Santana): senior full-stack software engineer. View it or download the PDF.",
     es: "El CV de una página de Alvie (Alvaro Santana), ingeniero de software full-stack senior. Velo o descarga el PDF.",

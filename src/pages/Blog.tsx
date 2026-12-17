@@ -9,13 +9,13 @@ import { formatPostDate, readingMinutes } from "../lib/postMeta";
 import { useI18n } from "../i18n";
 import type { MetaFunction } from "react-router";
 import { langFromPath } from "../i18n/paths";
-import { seo, uiText } from "../lib/seo";
+import { pageDescriptions, seo, uiText } from "../lib/seo";
 
 const flowerColors = ["var(--color-bubble)", "var(--color-lilac)", "var(--color-sun)", "var(--color-leaf)"];
 
 export const meta: MetaFunction = ({ location }) => {
   const lang = langFromPath(location.pathname);
-  return seo({ pathname: location.pathname, title: uiText("blog.title", lang), description: uiText("blog.subtitle", lang) });
+  return seo({ pathname: location.pathname, title: uiText("blog.title", lang), description: pageDescriptions.blog[lang] });
 };
 
 export default function Blog() {
