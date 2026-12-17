@@ -1,12 +1,14 @@
 import { useRef, type KeyboardEvent } from "react";
-import { useSearchParams } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
+import { useSearchParams } from "react-router";
 import ProjectCard from "../components/ProjectCard";
 import PageHeader from "../components/PageHeader";
 import { Blob, Starburst } from "../components/Shapes";
 import { site } from "../site";
 import { useI18n } from "../i18n";
 import type { Accent } from "../site/types";
+import type { MetaFunction } from "react-router";
+import { langFromPath } from "../i18n/paths";
+import { pageDescriptions, seo, uiText } from "../lib/seo";
 
 const accentClasses: Record<Accent, string> = {
   blue: "bg-cobalt text-paper",
@@ -24,6 +26,11 @@ const accentVar: Record<Accent, string> = {
   green: "var(--color-leaf)",
   pink: "var(--color-bubble)",
   lilac: "var(--color-lilac)",
+};
+
+export const meta: MetaFunction = ({ location }) => {
+  const lang = langFromPath(location.pathname);
+  return seo({ pathname: location.pathname, title: uiText("projects.title", lang), description: pageDescriptions.projects[lang] });
 };
 
 export default function Projects() {
@@ -57,9 +64,6 @@ export default function Projects() {
 
   return (
     <>
-      <Helmet>
-        <title>{`${t("projects.title")} | ${site.name}`}</title>
-      </Helmet>
       <PageHeader
         title={t("projects.title")}
         subtitle={t("projects.subtitle")}

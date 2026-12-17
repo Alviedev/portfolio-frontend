@@ -1,20 +1,24 @@
-import { Helmet } from "react-helmet-async";
 import { FaEnvelope } from "react-icons/fa";
 import { site } from "../site";
 import { useI18n } from "../i18n";
 import PageHeader from "../components/PageHeader";
 import { Flower } from "../components/Shapes";
+import type { MetaFunction } from "react-router";
+import { langFromPath } from "../i18n/paths";
+import { seo, uiText } from "../lib/seo";
 
 const tileColors = ["bg-cobalt text-paper", "bg-ink text-paper", "bg-lilac text-ink", "bg-tomato text-paper"];
+
+export const meta: MetaFunction = ({ location }) => {
+  const lang = langFromPath(location.pathname);
+  return seo({ pathname: location.pathname, title: uiText("contact.title", lang), description: uiText("contact.subtitle", lang) });
+};
 
 export default function Contact() {
   const { t } = useI18n();
 
   return (
     <>
-      <Helmet>
-        <title>{`${t("contact.title")} | ${site.name}`}</title>
-      </Helmet>
       <PageHeader
         title={t("contact.title")}
         subtitle={t("contact.subtitle")}

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "../../components/LocalLink";
 import { blogPosts } from "../../data/posts";
 import { deletePostFile } from "../../lib/fileSystemAccess";
 import { usePostsDirectory } from "../../lib/usePostsDirectory";

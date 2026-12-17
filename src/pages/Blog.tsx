@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
+import { Link } from "../components/LocalLink";
 import BlogFilters, { ALL } from "../components/BlogFilters";
 import PageHeader from "../components/PageHeader";
 import { Flower, Starburst } from "../components/Shapes";
@@ -8,9 +7,16 @@ import { blogPosts, categories } from "../data/posts";
 import { excerpt } from "../lib/bbcode";
 import { formatPostDate, readingMinutes } from "../lib/postMeta";
 import { useI18n } from "../i18n";
-import { site } from "../site";
+import type { MetaFunction } from "react-router";
+import { langFromPath } from "../i18n/paths";
+import { seo, uiText } from "../lib/seo";
 
 const flowerColors = ["var(--color-bubble)", "var(--color-lilac)", "var(--color-sun)", "var(--color-leaf)"];
+
+export const meta: MetaFunction = ({ location }) => {
+  const lang = langFromPath(location.pathname);
+  return seo({ pathname: location.pathname, title: uiText("blog.title", lang), description: uiText("blog.subtitle", lang) });
+};
 
 export default function Blog() {
   const { t, locale } = useI18n();
@@ -21,9 +27,6 @@ export default function Blog() {
 
   return (
     <>
-      <Helmet>
-        <title>{`${t("blog.title")} | ${site.name}`}</title>
-      </Helmet>
       <PageHeader
         title={t("blog.title")}
         subtitle={t("blog.subtitle")}

@@ -1,5 +1,5 @@
-import { Link, useParams } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
+import { useParams } from "react-router";
+import { Link } from "../components/LocalLink";
 import { site } from "../site";
 import { caseStudies, findCaseStudy } from "../site/caseStudies";
 import type { Accent } from "../site/types";
@@ -7,6 +7,9 @@ import { useI18n } from "../i18n";
 import { Squiggle } from "../components/Shapes";
 import NotFound from "./NotFound";
 import TransitionLink from "../components/TransitionLink";
+import type { MetaFunction } from "react-router";
+import { langFromPath } from "../i18n/paths";
+import { seo, textIn, uiText } from "../lib/seo";
 
 const accentVar: Record<Accent, string> = {
   blue: "var(--color-cobalt)",
@@ -28,6 +31,19 @@ function SectionTitle({ children, color }: { children: string; color: string }) 
   );
 }
 
+export const meta: MetaFunction = ({ location, params }) => {
+  const lang = langFromPath(location.pathname);
+  const study = findCaseStudy(params.id);
+  if (!study) return seo({ pathname: location.pathname, title: "404", noindex: true });
+  return seo({
+    pathname: location.pathname,
+    title: `${textIn(study.title, lang)} · ${uiText("caseStudy.label", lang)}`,
+    description: textIn(study.tagline, lang),
+    image: `/og/${study.id}-${lang}.png`,
+    type: "article",
+  });
+};
+
 export default function CaseStudy() {
   const { id } = useParams();
   const { t, tr } = useI18n();
@@ -41,10 +57,6 @@ export default function CaseStudy() {
 
   return (
     <article>
-      <Helmet>
-        <title>{`${title} · ${t("caseStudy.label")} | ${site.name}`}</title>
-        <meta name="description" content={tr(study.tagline)} />
-      </Helmet>
 
       {/* The project's own colour band: you've left the paper pages and opened a case file. */}
       <header className="band-lines border-b-[2.5px] border-ink text-paper" style={{ backgroundColor: color, viewTransitionName: `case-${study.id}` }}>

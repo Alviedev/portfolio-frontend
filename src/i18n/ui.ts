@@ -152,7 +152,7 @@ export const ui = {
   "notFound.whileHere": { en: "While you're here…", es: "Ya que estás aquí…" },
 
   // Footer
-  "footer.made": { en: "Made by hand in Monterrey", es: "Hecho a mano en Monterrey" },
+  "footer.made": { en: "Made in Monterrey", es: "Hecho en Monterrey" },
 } satisfies Record<string, { en: string; es: string }>;
 
 export type UiKey = keyof typeof ui;

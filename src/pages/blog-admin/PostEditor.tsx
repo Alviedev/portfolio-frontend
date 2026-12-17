@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate, useParams, Link } from "react-router-dom";
+import { useNavigate, useParams } from "react-router";
+import { Link } from "../../components/LocalLink";
 import { blogPosts, categories as knownCategories } from "../../data/posts";
 import type { BlogPost } from "../../types/post";
 import { slugify, uniqueSlug } from "../../lib/slug";

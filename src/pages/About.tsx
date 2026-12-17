@@ -1,11 +1,18 @@
-import { Link } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
+import { Link } from "../components/LocalLink";
 import cvUrl from "../assets/cv_Alvaro.pdf";
 import { community, experience } from "../site/experience";
 import { site } from "../site";
 import { useI18n } from "../i18n";
 import PageHeader from "../components/PageHeader";
 import { Blob, Mascot, Squiggle, Starburst } from "../components/Shapes";
+import type { MetaFunction } from "react-router";
+import { langFromPath } from "../i18n/paths";
+import { clip, seo, textIn, uiText } from "../lib/seo";
+
+export const meta: MetaFunction = ({ location }) => {
+  const lang = langFromPath(location.pathname);
+  return seo({ pathname: location.pathname, title: uiText("about.title", lang), description: clip(textIn(site.about[1], lang)) });
+};
 
 export default function About() {
   const { t, tr } = useI18n();
@@ -13,9 +20,6 @@ export default function About() {
 
   return (
     <>
-      <Helmet>
-        <title>{`${t("about.title")} | ${site.name}`}</title>
-      </Helmet>
       <PageHeader
         title={t("about.title")}
         color="var(--color-cobalt)"

@@ -42,17 +42,18 @@ The other options:
   worth it if Phase 2 rebuilds the design from scratch anyway.
 
 Tasks:
-- [ ] Spike: get framework mode building and pre-rendering every route, including blog posts
-      and both Projects tabs. If it fights the setup, fall back to the Playwright crawl.
-- [ ] Spanish pages at their own URLs (`/es/...`) with `hreflang` links, so search engines index
-      both languages. Today the language is chosen in the browser, so crawlers only see English.
-- [ ] Turn routes into `routes.ts`. Consider `/projects/software` and `/projects/games` as real
-      routes instead of `?tab=`, so each tab gets its own pre-rendered page and link preview.
-- [ ] `meta()` for every route: title, description, canonical, `og:*`, `twitter:card`.
-- [ ] An Open Graph image for the site (1200×630). Blog posts use a generated card or a cover
-      image.
-- [ ] `sitemap.xml` and `robots.txt`, generated from the routes.
-- [ ] Remove `react-helmet-async`.
+- [x] Framework mode with `ssr: false`: all 20 pages (10 in each language, including case
+      studies and blog posts) are pre-rendered to static HTML. Unknown URLs get `404.html`.
+- [x] Spanish pages at `/es/...` with `hreflang` links. A visitor's first page still follows their
+      saved choice or a Spanish browser, then links keep them in their language.
+- [x] `routes.ts` (`src/routes.ts`). Not done: `/projects/software` and `/projects/games` as real
+      routes; the tabs still use `?tab=`.
+- [x] `meta()` for every route (`src/lib/seo.ts`): title, description, canonical, `og:*`,
+      `twitter:card`, plus Person JSON-LD on Home and BlogPosting JSON-LD on posts.
+- [x] Open Graph images in `public/og/`: a site card and one per case study, in each language
+      (`scripts/og-images.ts`). Blog posts use the site card.
+- [x] `sitemap.xml` and `robots.txt`, written by `scripts/postbuild.mjs` from the built pages.
+- [x] Removed `react-helmet-async` (and `react-router-dom`).
 - [ ] Blog: an RSS feed at `/blog/rss.xml`.
 
 **Done when:** `curl https://alvie.dev/projects` returns the project text in the HTML, and a link
@@ -126,8 +127,7 @@ The contrast fix and the email link are small, so do them any time.
 
 ## Decisions to make
 
-1. **How to pre-render:** React Router framework mode (recommended), the Playwright crawl, or
-   Astro.
+1. ~~How to pre-render~~: React Router framework mode.
 2. **How the two kinds of work look:** one theme throughout, or a calmer style for software work
    and PICO-8 for games.
 3. ~~Spanish~~: done.

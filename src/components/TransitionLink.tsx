@@ -1,6 +1,8 @@
 import type { MouseEvent } from "react";
 import { flushSync } from "react-dom";
-import { Link, useNavigate, type LinkProps } from "react-router-dom";
+import { Link, useNavigate, type LinkProps } from "react-router";
+import { useI18n } from "../i18n";
+import { localizePath } from "../i18n/paths";
 
 type ViewTransitionDocument = Document & {
   startViewTransition?: (update: () => void) => { finished: Promise<void> };
@@ -12,8 +14,10 @@ type ViewTransitionDocument = Document & {
  * case study). Falls back to a plain navigation in browsers without the API, with reduced motion,
  * and for modified clicks (new tab and so on).
  */
-export default function TransitionLink({ to, onClick, ...rest }: LinkProps) {
+export default function TransitionLink({ to: rawTo, onClick, ...rest }: LinkProps) {
   const navigate = useNavigate();
+  const { lang } = useI18n();
+  const to = typeof rawTo === "string" ? localizePath(rawTo, lang) : rawTo;
 
   function handleClick(e: MouseEvent<HTMLAnchorElement>) {
     onClick?.(e);

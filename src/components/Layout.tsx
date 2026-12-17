@@ -1,6 +1,5 @@
-import { useLayoutEffect } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
+import { Outlet, useLocation } from "react-router";
+import { Link, NavLink } from "./LocalLink";
 import { site } from "../site";
 import { useI18n, type Lang } from "../i18n";
 import type { UiKey } from "../i18n/ui";
@@ -22,11 +21,6 @@ const navItems: NavItem[] = [
 ];
 
 const navTilts = [-3, 2.5, -2, 3, -2.5, 2, -3, 2.5];
-
-const descriptions = {
-  en: "Alvaro Santana: software engineer with 5+ years of full-stack web work, and a game developer who makes small games in Godot and PICO-8.",
-  es: "Alvaro Santana: ingeniero de software con más de 5 años de experiencia full-stack, y desarrollador de videojuegos pequeños en Godot y PICO-8.",
-};
 
 function LanguageSwitch() {
   const { lang, setLang, t } = useI18n();
@@ -55,24 +49,12 @@ function LanguageSwitch() {
 }
 
 export default function Layout() {
-  const { t, lang } = useI18n();
-  const { pathname, hash } = useLocation();
+  const { t } = useI18n();
+  const { pathname } = useLocation();
 
-  // New page starts at the top (otherwise opening a post keeps the list's scroll offset), unless
-  // the link points at a section (/about#experience).
-  // Layout effect, so it runs before a view transition takes its "after" snapshot.
-  useLayoutEffect(() => {
-    const target = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
-    if (target) target.scrollIntoView();
-    else window.scrollTo(0, 0);
-  }, [pathname, hash]);
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Helmet htmlAttributes={{ lang }}>
-        <title>{`${site.name} | ${lang === "es" ? "Software y videojuegos" : "Software & games"}`}</title>
-        <meta name="description" content={descriptions[lang]} />
-      </Helmet>
 
       <a
         href="#main"
@@ -83,9 +65,9 @@ export default function Layout() {
 
       <header className="border-b-[2.5px] border-ink bg-cream">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
-          <Link to="/" className="group flex items-center gap-2.5" aria-label={`${site.name}, ${t("nav.home")}`}>
+          <Link to="/" className="group flex items-center gap-2.5" aria-label={`${site.shortName}, ${t("nav.home")}`}>
             <Mascot className="h-10 w-10 transition-transform duration-300 group-hover:rotate-[20deg]" />
-            <span className="font-display text-xl font-extrabold tracking-tight">{site.name}</span>
+            <span className="font-display text-xl font-extrabold tracking-tight">{site.shortName}</span>
           </Link>
 
           <div className="order-2 sm:order-3">

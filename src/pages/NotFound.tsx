@@ -1,17 +1,16 @@
-import { Link } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
+import { Link } from "../components/LocalLink";
 import { useI18n } from "../i18n";
 import { Blob, Mascot } from "../components/Shapes";
 import SunnyRun from "../components/SunnyRun";
+import type { MetaFunction } from "react-router";
+import { seo } from "../lib/seo";
+
+export const meta: MetaFunction = ({ location }) => seo({ pathname: location.pathname, title: "404", noindex: true });
 
 export default function NotFound() {
   const { t } = useI18n();
   return (
     <div className="mx-auto max-w-2xl px-4 py-16 text-center">
-      <Helmet>
-        <title>404</title>
-        <meta name="robots" content="noindex" />
-      </Helmet>
       <div className="relative mx-auto h-52 w-52" aria-hidden="true">
         <Blob seed={44} fill="var(--color-bubble)" className="absolute inset-0 h-full w-full" />
         <Mascot mood="oops" className="absolute inset-[14%] h-[72%] w-[72%] -rotate-12" />

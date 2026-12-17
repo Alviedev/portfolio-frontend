@@ -1,7 +1,9 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from "react";
+import { useLocation, useNavigate } from "react-router";
+import { langFromPath, localizePath, type Lang } from "./paths";
 import { ui, type UiKey } from "./ui";
 
-export type Lang = "en" | "es";
+export type { Lang } from "./paths";
 
 /** Text that differs by language. Plain strings are the same in both (names, tech, URLs). */
 export type Text = string | { en: string; es: string };
@@ -12,21 +14,18 @@ function isLang(value: unknown): value is Lang {
   return value === "en" || value === "es";
 }
 
-/**
- * Order of precedence: ?lang= in the URL (so a Spanish link can be shared), then the visitor's
- * own earlier choice, then the browser's language list. Anything Spanish-speaking (es, es-MX,
- * es-419...) gets Spanish; everyone else gets English.
- */
-function detectLang(): Lang {
-  if (typeof window === "undefined") return "en";
-  const fromUrl = new URLSearchParams(window.location.search).get("lang");
-  if (isLang(fromUrl)) return fromUrl;
+/** The visitor's saved choice, if they ever switched language. */
+function storedLang(): Lang | null {
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (isLang(stored)) return stored;
+    return isLang(stored) ? stored : null;
   } catch {
-    // Storage can be blocked (private mode, cookie settings): fall through to the browser.
+    return null; // storage blocked (private mode, cookie settings)
   }
+}
+
+/** Spanish for anyone whose browser lists a Spanish variant before English. */
+function browserLang(): Lang {
   const preferred = navigator.languages?.length ? navigator.languages : [navigator.language];
   for (const tag of preferred) {
     const base = tag?.toLowerCase().split("-")[0];
@@ -49,21 +48,41 @@ interface I18n {
 
 const I18nContext = createContext<I18n | null>(null);
 
+/**
+ * The language comes from the URL (/es/... is Spanish), so every page has one fixed language and
+ * can be pre-rendered. On a visitor's first page, a saved choice, ?lang=, or a Spanish browser sends
+ * them to the matching URL once; after that, links keep them in their language.
+ */
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(detectLang);
+  const { pathname, search, hash } = useLocation();
+  const navigate = useNavigate();
+  const lang = langFromPath(pathname);
 
-  const setLang = useCallback((next: Lang) => {
-    setLangState(next);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      // Not remembered across visits, but the switch still works for this one.
-    }
-  }, []);
+  const setLang = useCallback(
+    (next: Lang) => {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, next);
+      } catch {
+        // Not remembered across visits, but the switch still works for this one.
+      }
+      if (next !== lang) navigate(localizePath(pathname, next) + search + hash);
+    },
+    [lang, navigate, pathname, search, hash],
+  );
 
+  // Once, on arrival: pick the visitor's language if the URL they landed on isn't it.
   useEffect(() => {
-    document.documentElement.lang = lang;
-  }, [lang]);
+    const params = new URLSearchParams(search);
+    const fromUrl = params.get("lang");
+    const wanted = isLang(fromUrl) ? fromUrl : (storedLang() ?? browserLang());
+    if (isLang(fromUrl)) params.delete("lang");
+    if (wanted !== lang || isLang(fromUrl)) {
+      const query = params.toString();
+      navigate(localizePath(pathname, wanted) + (query ? `?${query}` : "") + hash, { replace: true });
+    }
+    // Only on the first page of the visit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const value = useMemo<I18n>(
     () => ({

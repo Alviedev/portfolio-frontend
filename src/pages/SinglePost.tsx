@@ -1,14 +1,35 @@
-import { useParams, Link } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
+import { useParams } from "react-router";
+import { Link } from "../components/LocalLink";
 import { blogPosts } from "../data/posts";
 import { excerpt } from "../lib/bbcode";
 import { formatPostDate, readingMinutes } from "../lib/postMeta";
 import BbcodePreview from "../components/BbcodePreview";
 import { Mascot, Squiggle } from "../components/Shapes";
 import { useI18n } from "../i18n";
-import { site } from "../site";
+import type { MetaFunction } from "react-router";
+import { FULL_NAME, SITE_NAME, SITE_URL, seo } from "../lib/seo";
 
-const siteUrl = import.meta.env.VITE_SITE_URL;
+
+export const meta: MetaFunction = ({ location, params }) => {
+  const post = blogPosts.find((p) => p.id === params.id);
+  if (!post) return seo({ pathname: location.pathname, title: "404", noindex: true });
+  const description = excerpt(post.content, 155);
+  return seo({
+    pathname: location.pathname,
+    title: post.title,
+    description,
+    type: "article",
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      headline: post.title,
+      description,
+      datePublished: post.date,
+      url: SITE_URL + location.pathname,
+      author: { "@type": "Person", name: FULL_NAME, alternateName: SITE_NAME, url: SITE_URL },
+    },
+  });
+};
 
 export default function SinglePost() {
   const { id } = useParams();
@@ -27,18 +48,9 @@ export default function SinglePost() {
     );
   }
 
-  const description = excerpt(post.content, 155);
 
   return (
     <>
-      <Helmet>
-        <title>{`${post.title} | ${site.name}`}</title>
-        <meta name="description" content={description} />
-        <meta property="og:title" content={post.title} />
-        <meta property="og:description" content={description} />
-        <meta property="og:type" content="article" />
-        {siteUrl && <meta property="og:url" content={`${siteUrl}/blog/${post.id}`} />}
-      </Helmet>
       <article className="mx-auto max-w-[70ch] px-4 pt-10 sm:px-6">
         <Link to="/blog" className="link text-sm">
           ← {t("blog.back")}

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "../components/LocalLink";
 import { site } from "../site";
 import { useI18n } from "../i18n";
 import { blogPosts } from "../data/posts";
@@ -8,6 +8,9 @@ import { LiveMascot } from "../components/LiveMascot";
 import { experience, proof } from "../site/experience";
 import { caseStudies, findCaseStudy } from "../site/caseStudies";
 import TransitionLink from "../components/TransitionLink";
+import type { MetaFunction } from "react-router";
+import { langFromPath } from "../i18n/paths";
+import { personJsonLd, seo } from "../lib/seo";
 
 const games = site.workTabs.find((tab) => tab.id === "games")!.projects.filter((p) => p.imageUrl && p.id !== "encontrol");
 const projectById = new Map(site.workTabs.flatMap((tab) => tab.projects).map((p) => [p.id, p]));
@@ -78,10 +81,12 @@ function CaseTile({ studyId, index }: { studyId: string; index: number }) {
   );
 }
 
+export const meta: MetaFunction = ({ location }) =>
+  seo({ pathname: location.pathname, jsonLd: personJsonLd(langFromPath(location.pathname)) });
+
 export default function Home() {
   const { t, tr } = useI18n();
   const latest = blogPosts[0];
-  const [firstName, ...rest] = site.name.split(" ");
 
   return (
     <>
@@ -91,8 +96,7 @@ export default function Home() {
           <div className="relative z-10">
             <p className="hand -rotate-2 text-3xl text-tomato sm:text-4xl">{t("home.hello")}</p>
             <h1 className="mt-1 text-6xl font-extrabold leading-[0.95] sm:text-7xl lg:text-8xl">
-              {firstName}{" "}
-              <span className="marker">{rest.join(" ")}</span>
+              <span className="marker">{site.shortName}</span>
             </h1>
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <p className="inline-block rounded-full border-[2.5px] border-ink bg-paper px-4 py-1.5 text-lg font-bold shadow-sticker-sm">

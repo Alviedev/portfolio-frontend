@@ -1,18 +1,21 @@
-import { Helmet } from "react-helmet-async";
 import cvUrl from "../assets/cv_Alvaro.pdf";
-import { site } from "../site";
 import { useI18n } from "../i18n";
 import PageHeader from "../components/PageHeader";
 import { HalfMoon } from "../components/Shapes";
+import type { MetaFunction } from "react-router";
+import { langFromPath } from "../i18n/paths";
+import { pageDescriptions, seo } from "../lib/seo";
+
+export const meta: MetaFunction = ({ location }) => {
+  const lang = langFromPath(location.pathname);
+  return seo({ pathname: location.pathname, title: "CV", description: pageDescriptions.cv[lang] });
+};
 
 export default function CV() {
   const { t, lang } = useI18n();
 
   return (
     <>
-      <Helmet>
-        <title>{`CV | ${site.name}`}</title>
-      </Helmet>
       <PageHeader
         title={t("cv.title")}
         subtitle={
