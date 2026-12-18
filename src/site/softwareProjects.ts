@@ -1,6 +1,7 @@
 import type { Project } from "./types";
 import encontrolLogo from "../assets/EstasEnControl.png";
 import cuentasClarasChat from "./assets/cuentasclaras-chat.webp";
+import chatWrappedShot from "./assets/chat-wrapped.jpg";
 
 export const softwareProjects: Project[] = [
   {
@@ -45,6 +46,41 @@ export const softwareProjects: Project[] = [
       },
     ],
     links: [{ label: { en: "How it works", es: "Cómo funciona" }, url: "https://cuentasclaras.alvie.dev/" }],
+  },
+  {
+    id: "chat-wrapped",
+    title: "Chat Wrapped",
+    description: {
+      en: "A Spotify-Wrapped-style recap of any WhatsApp chat, for group chats and 1-on-1s (couples included). Drop in an export and get awards for everyone, the funniest messages, who carries the conversation, a head-to-head scoreboard for two-person chats, and a story you tap through. It runs entirely in your browser: your chat is never uploaded anywhere.",
+      es: "Un resumen estilo Spotify Wrapped de cualquier chat de WhatsApp, para grupos y chats de dos (parejas incluidas). Subes una exportación y obtienes premios para cada quien, los mensajes más chistosos, quién carga la conversación, un marcador cara a cara para chats de dos, y una historia que se recorre con toques. Corre completo en tu navegador: tu chat nunca se sube a ningún lado.",
+    },
+    imageUrl: chatWrappedShot,
+    contain: true,
+    imageBackground: "#f6f0e2",
+    tags: ["JavaScript", "HTML / CSS", "Cloudflare Pages", { en: "Privacy by design", es: "Privacidad por diseño" }, { en: "No dependencies", es: "Sin dependencias" }],
+    highlights: [
+      {
+        en: "Private by construction, not by promise: a Content-Security-Policy with connect-src 'none' and form-action 'none' means the page can't send data anywhere, even if code tried. No backend, no analytics, self-hosted fonts.",
+        es: "Privado por construcción, no por promesa: una Content-Security-Policy con connect-src 'none' y form-action 'none' hace que la página no pueda mandar datos a ningún lado, aunque el código lo intentara. Sin backend, sin analíticas, fuentes alojadas en el propio sitio.",
+      },
+      {
+        en: "Parses iPhone and Android exports in any date format and language (English and Spanish tuned), and reads the .zip directly with a hand-written ZIP reader and the browser's DecompressionStream.",
+        es: "Lee exportaciones de iPhone y Android en cualquier formato de fecha e idioma (afinado para inglés y español), y abre el .zip directamente con un lector de ZIP escrito a mano y el DecompressionStream del navegador.",
+      },
+      {
+        en: "No AI involved: signature words and topics of each month come from a simple lift score, and the funniest messages are the ones that set off the most laughs right after.",
+        es: "Sin IA: las palabras características y los temas de cada mes salen de un cálculo simple de lift, y los mensajes más chistosos son los que provocaron más risas justo después.",
+      },
+      {
+        en: "1-on-1 mode for couples and best friends: who texts first, reply speed, good-night and I-love-you counts, longest conversation, and how in sync your daily rhythms are.",
+        es: "Modo de dos para parejas y mejores amigos: quién escribe primero, velocidad de respuesta, cuántos buenas noches y te amo, la conversación más larga y qué tan sincronizados están sus horarios.",
+      },
+      {
+        en: "Built-in sample chats generated in the browser, so anyone can try it without sharing their own.",
+        es: "Chats de ejemplo generados en el navegador, para que cualquiera lo pruebe sin compartir el suyo.",
+      },
+    ],
+    links: [{ label: { en: "Try it", es: "Pruébalo" }, url: "https://wrapped.alvie.dev/" }],
   },
   {
     id: "encontrol-site",
