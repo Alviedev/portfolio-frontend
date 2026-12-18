@@ -186,14 +186,10 @@ export default function Home() {
                 </div>
                 <p className="mt-2 max-w-2xl text-ink-soft">{t("home.gamesTile")}</p>
                 <ul className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-                  {games.map((g) => (
-                    <li key={g.id}>
-                      <a
-                        href={g.links[0]?.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="group block overflow-hidden rounded-xl border-2 border-line bg-sand transition-transform hover:-translate-y-1 hover:rotate-1"
-                      >
+                  {games.map((g) => {
+                    const url = g.links[0]?.url;
+                    const inner = (
+                      <>
                         <img
                           src={g.imageUrl}
                           alt=""
@@ -201,12 +197,30 @@ export default function Home() {
                           className={`aspect-[4/3] w-full border-b-2 border-line object-cover ${g.pixelated ? "[image-rendering:pixelated]" : ""}`}
                           style={g.imageBackground ? { background: g.imageBackground } : undefined}
                         />
-                        <span className="block truncate px-2.5 py-1.5 text-sm font-bold group-hover:underline">
-                          {tr(g.title)} <span aria-hidden="true">↗</span>
+                        <span className={`block truncate px-2.5 py-1.5 text-sm font-bold ${url ? "group-hover:underline" : ""}`}>
+                          {tr(g.title)} {url && <span aria-hidden="true">↗</span>}
                         </span>
-                      </a>
-                    </li>
-                  ))}
+                      </>
+                    );
+                    const box = "block overflow-hidden rounded-xl border-2 border-line bg-sand";
+                    return (
+                      <li key={g.id}>
+                        {url ? (
+                          <a
+                            href={url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`group ${box} transition-transform hover:-translate-y-1 hover:rotate-1`}
+                          >
+                            {inner}
+                          </a>
+                        ) : (
+                          // No public page to link to (e.g. a jam archive that went offline).
+                          <div className={box}>{inner}</div>
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             </Tile>

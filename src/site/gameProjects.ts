@@ -116,9 +116,8 @@ export const gameProjects: Project[] = [
     },
     imageUrl: norterrestres,
     tags: [gameJam, "Global Game Jam 2022"],
-    links: [
-      { label: "Global Game Jam", url: "https://v3.globalgamejam.org/2022/games/norterrestres-4" },
-    ],
+    // Its Global Game Jam page went offline when GGJ made its 2014–2023 archive private (Oct 2026).
+    links: [],
   },
   {
     id: "antidle",

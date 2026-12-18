@@ -1,21 +1,19 @@
 /**
- * Draws the link-preview images (1200×630) into public/og/: one site card per language, and one per
- * case study per language. Run it again after changing a case study's title or tagline:
+ * Draws the link-preview images (1200×630) into public/og/: one site card per language, one per
+ * case study per language, and one per blog post. Run it after adding a post or changing a post's
+ * title, or a case study's title or tagline:
  *
- *   PLAYWRIGHT_FROM="F:/Web Projects/encontrol-site/package.json" npx vite-node scripts/og-images.ts
+ *   npm run og
  *
- * It needs Playwright with Chromium installed. This repo doesn't depend on it, so PLAYWRIGHT_FROM
- * points at any package.json whose project has it (the EnControl site does).
+ * It uses the Playwright Chromium the smoke test uses (`npx playwright install chromium` once).
  */
 import fs from "node:fs";
 import path from "node:path";
-import { createRequire } from "node:module";
+import { chromium } from "@playwright/test";
 import { caseStudies } from "../src/site/caseStudies";
 import { ui } from "../src/i18n/ui";
 import type { Lang } from "../src/i18n/paths";
-
-const require = createRequire(process.env.PLAYWRIGHT_FROM ?? import.meta.url);
-const { chromium } = require("playwright") as typeof import("playwright");
+import type { BlogPost } from "../src/types/post";
 
 const root = process.cwd();
 // Inlined as data URIs: a page built from a string can't load file:// URLs.
@@ -89,7 +87,45 @@ function caseCard(study: (typeof caseStudies)[number], lang: Lang) {
   );
 }
 
+const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const postsDir = path.join(root, "src", "data", "posts");
+const posts: BlogPost[] = fs
+  .readdirSync(postsDir)
+  .filter((f) => f.endsWith(".json"))
+  .map((f) => JSON.parse(fs.readFileSync(path.join(postsDir, f), "utf8")));
+
+/** A post card: paper, the title big, its tags, and the blog's leaf-green stripe. */
+function postCard(post: BlogPost) {
+  const lang = post.lang ?? "en";
+  const date = new Intl.DateTimeFormat(lang === "es" ? "es-MX" : "en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })
+    .format(new Date(`${post.date}T00:00:00Z`));
+  const size = post.title.length > 48 ? 72 : post.title.length > 28 ? 88 : 104;
+  const tags = post.tags
+    .map((t) => `<span style="border:3px solid #1e1b18;border-radius:999px;padding:4px 18px;background:#ebe2cd">${escapeHtml(t)}</span>`)
+    .join("");
+  return page(
+    `<div style="position:relative;height:100%;display:flex;flex-direction:column">
+      <div style="height:26px;background:#17804a;border-bottom:4px solid #1e1b18"></div>
+      <div style="flex:1;padding:56px 90px 0;display:flex;flex-direction:column">
+        <p class="hand" style="font-size:52px;color:#d13a24;transform:rotate(-1deg)">${lang === "es" ? "Del blog" : "From the blog"}</p>
+        <h1 lang="${lang}" style="margin-top:6px;font-size:${size}px;line-height:1;font-weight:800;letter-spacing:-.02em;max-width:1020px">${escapeHtml(post.title)}</h1>
+        <div style="margin-top:30px;display:flex;gap:14px;font-size:26px;font-weight:700">${tags}</div>
+        <div style="flex:1"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:56px">
+          <div style="display:flex;align-items:center;gap:18px">
+            <img src="${sunny}" style="width:64px;height:64px">
+            <p style="font-size:32px;font-weight:700">Alvie · alvie.dev</p>
+          </div>
+          <p style="font-size:28px;font-weight:700;color:#57504a">${date}</p>
+        </div>
+      </div>
+    </div>`,
+    gridPaper,
+  );
+}
+
 const cards: [string, string][] = [];
+for (const post of posts) cards.push([`blog-${post.id}.png`, postCard(post)]);
 for (const lang of ["en", "es"] as const) {
   cards.push([`site-${lang}.png`, siteCard(lang)]);
   for (const study of caseStudies) cards.push([`${study.id}-${lang}.png`, caseCard(study, lang)]);

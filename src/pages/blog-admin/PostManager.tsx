@@ -32,87 +32,71 @@ export default function PostManager() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto py-16">
-      <div className="flex items-center justify-between mb-6 gap-4 flex-wrap">
-        <h1 className="text-4xl font-bold text-pico-header-text">Manage Posts</h1>
-        <Link
-          to="/blog/manage/new"
-          className="px-4 py-2 rounded bg-blue-600 text-white hover:opacity-90"
-        >
-          + New Post
+    <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-4xl font-extrabold">Blog posts</h1>
+        <Link to="/blog/manage/new" className="btn btn-cobalt">
+          + New post
         </Link>
       </div>
 
-      <div className="mb-6 text-sm text-pico-text">
+      <div className="mb-6 text-sm text-ink-soft">
         {!supported && (
           <p>
-            Your browser doesn't support direct file saving. New/edited posts will download
-            as files you move into src/data/posts/ yourself, and deletes must be done by hand.
+            This browser can't save files directly. Saved posts download as files to move into
+            src/data/posts/ yourself, and deleting is done by hand.
           </p>
         )}
         {supported && status !== "connected" && (
-          <button
-            type="button"
-            onClick={connect}
-            className="px-3 py-1 rounded bg-gray-200 text-black hover:bg-gray-300"
-          >
-            {status === "connecting" ? "Connecting..." : "Connect src/data/posts folder"}
+          <button type="button" onClick={connect} className="btn btn-paper btn-sm">
+            {status === "connecting" ? "Connecting…" : "Connect the src/data/posts folder"}
           </button>
         )}
         {supported && status === "connected" && (
-          <p className="flex items-center gap-2 flex-wrap">
-            <span>Connected to "{directory?.name}" — saves and deletes write straight to disk.</span>
-            <button type="button" onClick={disconnect} className="underline hover:opacity-70">
+          <p className="flex flex-wrap items-center gap-2">
+            <span>Connected to “{directory?.name}”: saving and deleting write straight to disk.</span>
+            <button type="button" onClick={disconnect} className="link">
               Disconnect
             </button>
           </p>
         )}
+        <p className="mt-2">
+          After adding a post or changing a title or tags, run <code className="font-mono">npm run og</code> to
+          draw its link-preview card.
+        </p>
       </div>
 
-      {error && (
-        <div className="mb-4 p-3 rounded bg-red-100 text-red-800 text-sm">{error}</div>
-      )}
+      {error && <p className="mb-4 rounded-xl border-2 border-line bg-tomato px-4 py-3 font-semibold text-paper">{error}</p>}
 
-      <div className="space-y-4">
+      <ul className="space-y-4">
         {blogPosts.map((post) => (
-          <div
-            key={post.id}
-            className="p-4 border rounded-lg flex items-center justify-between gap-4"
-          >
+          <li key={post.id} className="sticker flex flex-wrap items-center justify-between gap-4 p-5">
             <div>
-              <div className="font-bold">{post.title}</div>
-              <div className="text-sm text-pico-text">
-                {post.date} | {post.category} | {post.id}.json
-              </div>
+              <p className="text-lg font-extrabold">{post.title}</p>
+              <p className="text-sm text-ink-soft">
+                {post.date} · {(post.lang ?? "en").toUpperCase()} · {post.tags.join(", ") || "no tags"} · {post.id}.json
+              </p>
             </div>
-            <div className="flex gap-2 shrink-0">
-              <Link
-                to={`/blog/${post.id}`}
-                className="px-3 py-1 text-sm rounded bg-gray-200 text-black hover:bg-gray-300"
-              >
+            <div className="flex shrink-0 gap-2">
+              <Link to={`/blog/${post.id}`} className="btn btn-paper btn-sm">
                 View
               </Link>
-              <Link
-                to={`/blog/manage/${post.id}/edit`}
-                className="px-3 py-1 text-sm rounded bg-gray-200 text-black hover:bg-gray-300"
-              >
+              <Link to={`/blog/manage/${post.id}/edit`} className="btn btn-paper btn-sm">
                 Edit
               </Link>
               <button
                 type="button"
                 onClick={() => handleDelete(post.id)}
                 disabled={deletingId === post.id}
-                className="px-3 py-1 text-sm rounded bg-red-600 text-white hover:opacity-90 disabled:opacity-50"
+                className="btn btn-tomato btn-sm disabled:opacity-50"
               >
-                {deletingId === post.id ? "Deleting..." : "Delete"}
+                {deletingId === post.id ? "Deleting…" : "Delete"}
               </button>
             </div>
-          </div>
+          </li>
         ))}
-        {blogPosts.length === 0 && (
-          <p className="text-pico-text">No posts yet. Create your first one.</p>
-        )}
-      </div>
+        {blogPosts.length === 0 && <p className="text-ink-soft">No posts yet.</p>}
+      </ul>
     </div>
   );
 }

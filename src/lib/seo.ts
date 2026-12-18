@@ -124,7 +124,7 @@ export function personJsonLd(lang: Lang) {
     knowsAbout: ["React", "TypeScript", "Angular", "Node.js", "C#", ".NET", "Godot", "PICO-8"],
     sameAs: [
       "https://www.linkedin.com/in/alvarofsantana/",
-      "https://github.com/ScaryProd",
+      "https://github.com/Alviedev",
       "https://alviedev.itch.io/",
       "https://bsky.app/profile/did:plc:gqpmmdg2alesdg3kkzmfadre",
     ],

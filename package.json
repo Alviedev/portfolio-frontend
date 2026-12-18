@@ -9,7 +9,9 @@
     "typecheck": "react-router typegen && tsc -b",
     "lint": "eslint .",
     "preview": "node scripts/serve-dist.mjs",
-    "test": "playwright test"
+    "test": "playwright test",
+    "check-links": "node scripts/check-links.mjs",
+    "og": "vite-node scripts/og-images.ts"
   },
   "dependencies": {
     "@bbob/preset-react": "^4.3.1",

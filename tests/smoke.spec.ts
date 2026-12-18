@@ -144,3 +144,35 @@ test("sitemap and robots.txt list the site", async ({ request }) => {
   const robots = await (await request.get("/robots.txt")).text();
   expect(robots).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`);
 });
+
+test("blog: posts link to each other, show their language, and play videos inside the site's CSP", async ({ page }) => {
+  // Stand-ins for YouTube, so the test doesn't depend on it. A CSP block would still be a console error.
+  await page.route(/i\.ytimg\.com/, (r) => r.fulfill({ status: 200, contentType: "image/jpeg", body: "" }));
+  await page.route(/youtube-nocookie\.com/, (r) => r.fulfill({ status: 200, contentType: "text/html", body: "<p>player</p>" }));
+  const problems = watchForProblems(page);
+
+  await page.goto("/blog/");
+  const latest = page.locator("main a").filter({ has: page.getByRole("heading", { level: 2 }) }).first();
+  await latest.click();
+  await expect(page.locator("article h1")).toBeVisible();
+  await expect(page.locator("article").getByRole("listitem").first()).toBeVisible(); // tags
+
+  // The newest post links to the one before it.
+  await page.getByRole("link", { name: /older post/i }).click();
+  await expect(page.getByRole("link", { name: /newer post/i })).toBeVisible();
+
+  // An English post on a Spanish page says so; on an English page it doesn't.
+  await page.goto("/es/blog/kuuga-make-me-smile/");
+  await expect(page.getByText("Este artículo está escrito en inglés.")).toBeVisible();
+  await page.goto("/blog/kuuga-make-me-smile/");
+  await expect(page.getByText("Este artículo está escrito en inglés.")).toHaveCount(0);
+
+  // The video is a link until played, then the player loads in place.
+  const poster = page.locator(".video-poster");
+  await expect(poster).toHaveAttribute("href", /youtube\.com\/watch\?v=/);
+  await expect(page.locator(".video iframe")).toHaveCount(0);
+  await poster.click();
+  await expect(page.locator(".video iframe")).toHaveAttribute("src", /youtube-nocookie\.com\/embed\//);
+  await page.waitForTimeout(300);
+  expect(problems).toEqual([]);
+});

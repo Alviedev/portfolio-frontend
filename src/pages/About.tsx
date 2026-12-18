@@ -11,12 +11,12 @@ import { clip, seo, textIn, uiText } from "../lib/seo";
 
 export const meta: MetaFunction = ({ location }) => {
   const lang = langFromPath(location.pathname);
-  return seo({ pathname: location.pathname, title: uiText("about.title", lang), description: clip(textIn(site.about[1], lang)) });
+  return seo({ pathname: location.pathname, title: uiText("about.title", lang), description: clip(textIn(site.about[0], lang)) });
 };
 
 export default function About() {
   const { t, tr } = useI18n();
-  const [opener, ...paragraphs] = site.about;
+  const paragraphs = site.about;
 
   return (
     <>
@@ -28,8 +28,7 @@ export default function About() {
 
       <div className="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_20rem]">
         <div className="max-w-[68ch]">
-          <p className="hand -rotate-1 text-4xl text-tomato sm:text-5xl">{tr(opener)}</p>
-          <div className="post-body mt-8">
+          <div className="post-body">
             {paragraphs.map((p) => (
               <p key={tr(p)}>{tr(p)}</p>
             ))}

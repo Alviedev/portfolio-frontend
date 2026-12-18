@@ -51,30 +51,34 @@ Tasks:
 - [x] `meta()` for every route (`src/lib/seo.ts`): title, description, canonical, `og:*`,
       `twitter:card`, plus Person JSON-LD on Home and BlogPosting JSON-LD on posts.
 - [x] Open Graph images in `public/og/`: a site card and one per case study, in each language
-      (`scripts/og-images.ts`). Blog posts use the site card.
+      (`scripts/og-images.ts`, `npm run og`). Each blog post has its own card too.
 - [x] `sitemap.xml` and `robots.txt`, written by `scripts/postbuild.mjs` from the built pages.
 - [x] Removed `react-helmet-async` (and `react-router-dom`).
-- [ ] Blog: an RSS feed at `/blog/rss.xml`.
+- ~~Blog: an RSS feed at `/blog/rss.xml`.~~ Not needed for now.
 
 **Done when:** `curl https://alvie.dev/projects` returns the project text in the HTML, and a link
 pasted into Discord, WhatsApp, LinkedIn and Bluesky shows a title, description and image.
 
+**Checked 2026-12-17:** every live page carries its own `og:*`/`twitter:*` tags and a 1200×630
+image (70–85 KB), and the Discord, WhatsApp, LinkedIn, Facebook, X, Telegram, Slack and Bluesky
+crawlers all get the page and image with a 200.
+
 ## Phase 2: Design and accessibility pass (2–4 days)
 
-- [ ] Decide the overall look. The PICO-8 theme is distinctive and fits the games; check it still
-      reads as "senior engineer" on the Software tab and the home page. One option: a calmer
-      treatment for the software cards and the PICO-8 flavour kept for the games tab.
-- [ ] Theme tokens: components use semantic tokens (`--surface`, `--accent`, `--text-muted`)
-      instead of `pico-*`, so the look can change in one place.
-- [ ] **Fix contrast (needed now).** Off-white on the red header (`#fff1e8` on `#ff004d`) is about
+- [x] Decide the overall look. One theme throughout (warm paper, stickers), with case studies
+      set apart by a colour band header. The PICO-8 theme was replaced in the redesign.
+- [x] Theme tokens: the public site uses `--color-*` tokens (`src/index.css`), so the look can
+      change in one place. The old `pico-*` names are gone.
+- [x] **Fix contrast.** Off-white on the red header (`#fff1e8` on `#ff004d`) is about
       3.5:1, and the red role text on navy on Home is also about 3.5:1. Both fail WCAG AA for text
       that size (4.5:1).
-- [ ] Respect `prefers-reduced-motion`: skip the 500 ms scanline transition.
-- [ ] Visible keyboard focus styles. Mark the current page in the nav (`aria-current`, `NavLink`).
-- [ ] Mobile pass: header, Projects tabs, project cards, the CV iframe (PDFs in iframes behave
+- [x] Respect `prefers-reduced-motion`: skip the 500 ms scanline transition.
+- [x] Visible keyboard focus styles. Mark the current page in the nav (`aria-current`, `NavLink`).
+- [x] Mobile pass: header, Projects tabs, project cards, the CV iframe (PDFs in iframes behave
       badly on phones, so show only the download button there).
 
-**Done when:** Lighthouse accessibility scores 100, and the home page makes sense to a recruiter
+**Done when:** Lighthouse accessibility scores 100 (**checked 2026-12-17:** 100 on all 10 live
+pages, desktop and mobile), and the home page makes sense to a recruiter
 and to a game dev in five seconds.
 
 - [x] Dark mode: follows the system setting; the header toggle overrides it and is remembered.
@@ -84,19 +88,18 @@ and to a game dev in five seconds.
 ## Phase 3: Content (ongoing, 1–2 days to start)
 
 ### Software tab
-- [ ] **Case-study pages:** `/projects/cuentas-claras` and `/projects/encontrol-site`. Cover the
+- [x] **Case-study pages:** `/projects/cuentas-claras` and `/projects/encontrol-site`. Cover the
       problem, the architecture (with a diagram), the key decisions (LLM extracts, code
       calculates; integer centavos; append-only ledger), screenshots, results, and what you'd
       change. The cards on `/projects` become short teasers that link to these pages.
-- [ ] Home page: feature Cuentas Claras directly, with one line plus a link to the case study,
+- [x] Home page: feature Cuentas Claras directly, with one line plus a link to the case study,
       and a second line pointing to the games.
-- [ ] An Experience section or page: Globant and earlier roles, as a timeline that's easy to scan.
-- [ ] Contact: add an email link, which is what recruiters look for first.
-- [ ] Projects intro: a link to GitHub.
-- [ ] Optional: a Spanish version, since you target clients in Latin America too. Do it only if
+- [x] An Experience section or page: Globant and earlier roles, as a timeline that's easy to scan.
+- [x] Contact: add an email link, which is what recruiters look for first.
+- [x] Projects intro: a link to GitHub on the Software tab, like itch.io on the Games tab.
+- [x] A Spanish version, since you target clients in Latin America too. Do it only if
       you'll keep both languages up to date.
-- [ ] About: "I act cool, might be cool too." opens the page. Decide whether it stays now that
-      recruiters land here directly.
+- [x] About: the "I act cool, might be cool too." opener is gone; the page starts with the intro.
 
 ### Games tab and blog
 - [x] The two itch.io images are served from the site (`src/site/assets/`).
@@ -104,8 +107,15 @@ and to a game dev in five seconds.
 - [x] Jam placements: IT COUNTS! Survivor shows "#37 of 156 for theme use" (ShroomJam 2025).
       Jam games link to their jam entry. Pyrohexnics' results weren't worth showing; 48ToPlay and
       Global Game Jam weren't ranked.
-- [ ] Blog: a `[youtube]` BBCode tag that embeds video (the Kuuga post ends with a bare link),
-      optional cover images, and remove the leftover indentation in post JSON.
+- [x] **Blog overhaul (2026-12-17).** Posts have tags, a language (`en`/`es`) and an optional
+      summary in place of the one-size "Personal" category. The list leads with the latest post;
+      tag filters appear once a tag narrows the list. Posts get a byline, a language note when the
+      post and page languages differ, Copy link, and links to the newer and older post. New
+      BBCode: `[h2]`/`[h3]`, `[hr]`, `[spoiler=Title]`, and `[youtube]` (loads from
+      youtube-nocookie.com only when played; CSP updated). Each post has its own preview card
+      (`npm run og`, checked by the smoke test). The dev-only editor matches the site, previews
+      side by side like the real page, and tidies spacing on save. Post JSON cleaned up.
+- [ ] Blog: optional cover images.
 
 ## Phase 4: Checks and upkeep (1 day)
 
@@ -114,7 +124,12 @@ and to a game dev in five seconds.
 - [x] **Playwright smoke test** (`tests/smoke.spec.ts`, `npm test` after a build): all 20 pages on
       desktop and phone sizes, with pre-rendered content, title, description, canonical, preview image,
       no sideways overflow and no console errors or CSP violations; the 404, language switch, games
-      tab, sitemap and robots.txt. Not done: checking outside links on a schedule.
+      tab, sitemap and robots.txt. Outside links are checked separately, see below.
+- [x] **Outside links checked weekly** (`.github/workflows/links.yml`, `npm run check-links`):
+      Mondays, it builds the site and checks every outside link; a failed run emails you. The first
+      run found the GitHub link (renamed to Alviedev) and Norterrestres' Global Game Jam page (GGJ
+      made its 2014–2023 archive private), both fixed. LinkedIn refuses bots, so it's listed but
+      not counted.
 - [ ] Renovate or Dependabot, grouped weekly. Plan the major upgrades (Vite 8, ESLint 10) as
       their own PRs.
 - [ ] Cloudflare Web Analytics, which needs no cookies or consent banner.
@@ -138,6 +153,5 @@ The contrast fix and the email link are small, so do them any time.
 ## Decisions to make
 
 1. ~~How to pre-render~~: React Router framework mode.
-2. **How the two kinds of work look:** one theme throughout, or a calmer style for software work
-   and PICO-8 for games.
+2. ~~How the two kinds of work look~~: one theme throughout; case studies get a colour band.
 3. ~~Spanish~~: done.

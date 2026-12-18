@@ -17,7 +17,6 @@ export const site: SiteConfig = {
     es: "Me dedico a construir aplicaciones web: más de 5 años de trabajo full-stack para clientes en EE. UU. y Latinoamérica. El resto del tiempo hago juegos pequeños y ayudo a organizar la comunidad de desarrollo de videojuegos de Monterrey.",
   },
   about: [
-    { en: "I act cool, might be cool too.", es: "Me hago el cool, a lo mejor sí lo soy." },
     {
       en: "I'm a software engineer with 5+ years of experience building production apps for enterprise clients across the U.S. and Latin America. I'm currently a Senior Software Engineering Consultant at Simpat Tech, after five years at Globant and a year at The Blue People.",
       es: "Soy ingeniero de software con más de 5 años de experiencia construyendo aplicaciones en producción para clientes empresariales en EE. UU. y Latinoamérica. Hoy soy Senior Software Engineering Consultant en Simpat Tech, después de cinco años en Globant y uno en The Blue People.",
@@ -49,12 +48,19 @@ export const site: SiteConfig = {
   ],
   contactLinks: [
     { label: "LinkedIn", url: "https://www.linkedin.com/in/alvarofsantana/", icon: FaLinkedin },
-    { label: "GitHub", url: "https://github.com/ScaryProd", icon: FaGithub },
+    { label: "GitHub", url: "https://github.com/Alviedev", icon: FaGithub },
     { label: "Bluesky", url: BLUESKY_PROFILE, icon: SiBluesky },
     { label: "itch.io", url: "https://alviedev.itch.io/", icon: FaItchIo },
   ],
   workTabs: [
-    { id: "software", label: { en: "Software", es: "Software" }, accent: "blue", projects: softwareProjects },
+    {
+      id: "software",
+      label: { en: "Software", es: "Software" },
+      accent: "blue",
+      intro: { en: "More of my code on", es: "Más de mi código en" },
+      introLink: { label: "GitHub", url: "https://github.com/Alviedev" },
+      projects: softwareProjects,
+    },
     {
       id: "games",
       label: { en: "Games", es: "Videojuegos" },

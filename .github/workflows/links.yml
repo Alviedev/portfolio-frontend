@@ -1,0 +1,30 @@
+# Once a week: build the site and check every outside link (GitHub, itch.io, jam pages...) still
+# works. Outside sites change without telling anyone, so this runs on a schedule, not on push.
+# A failed run means a link is broken; GitHub emails you about failed scheduled runs, and the log
+# lists each broken link and the pages it's on. Run it by hand from the Actions tab too.
+name: Outside links
+
+on:
+  schedule:
+    - cron: "0 15 * * 1" # Mondays, 9:00 in Monterrey
+  workflow_dispatch:
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Check outside links
+        run: npm run check-links

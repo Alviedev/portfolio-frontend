@@ -1,4 +1,4 @@
-import { categories as postCategories } from "../data/posts";
+import { filterTags } from "../data/posts";
 import { useI18n } from "../i18n";
 
 export const ALL = "__all__";
@@ -8,25 +8,26 @@ interface BlogFiltersProps {
   setActiveFilter: (filter: string) => void;
 }
 
+/** Topic buttons above the post list. Only tags that narrow the list are offered. */
 export default function BlogFilters({ activeFilter, setActiveFilter }: BlogFiltersProps) {
   const { t } = useI18n();
-  const categories = [ALL, ...postCategories];
+  if (filterTags.length === 0) return null;
 
   return (
-    <div className="mb-10 flex flex-wrap gap-2">
-      {categories.map((cat) => {
-        const active = activeFilter === cat;
+    <div role="group" aria-label={t("blog.filterLabel")} className="mb-10 flex flex-wrap gap-2">
+      {[ALL, ...filterTags].map((tag) => {
+        const active = activeFilter === tag;
         return (
           <button
-            key={cat}
+            key={tag}
             type="button"
             aria-pressed={active}
-            onClick={() => setActiveFilter(cat)}
+            onClick={() => setActiveFilter(tag)}
             className={`rounded-full border-2 border-line px-4 py-1.5 text-sm font-bold transition-colors ${
               active ? "bg-ink text-paper" : "bg-paper text-ink hover:bg-sand"
             }`}
           >
-            {cat === ALL ? t("blog.all") : cat}
+            {tag === ALL ? t("blog.all") : tag}
           </button>
         );
       })}
