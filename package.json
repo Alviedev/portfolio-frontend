@@ -11,7 +11,8 @@
     "preview": "node scripts/serve-dist.mjs",
     "test": "playwright test",
     "check-links": "node scripts/check-links.mjs",
-    "og": "vite-node scripts/og-images.ts"
+    "og": "vite-node scripts/og-images.ts",
+    "substack": "node scripts/fetch-substack.mjs"
   },
   "dependencies": {
     "@bbob/preset-react": "^4.3.1",

@@ -145,19 +145,20 @@ test("sitemap and robots.txt list the site", async ({ request }) => {
   expect(robots).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`);
 });
 
-test("blog: posts link to each other, show their language, and play videos inside the site's CSP", async ({ page }) => {
+test("blog: Substack signup; posts link to each other, show their language, and play videos inside the site's CSP", async ({ page }) => {
   // Stand-ins for YouTube, so the test doesn't depend on it. A CSP block would still be a console error.
   await page.route(/i\.ytimg\.com/, (r) => r.fulfill({ status: 200, contentType: "image/jpeg", body: "" }));
   await page.route(/youtube-nocookie\.com/, (r) => r.fulfill({ status: 200, contentType: "text/html", body: "<p>player</p>" }));
   const problems = watchForProblems(page);
 
   await page.goto("/blog/");
-  const latest = page.locator("main a").filter({ has: page.getByRole("heading", { level: 2 }) }).first();
-  await latest.click();
+  await expect(page.getByRole("link", { name: /subscribe/i })).toHaveAttribute("href", /^https:\/\/alviedev\.substack\.com\//);
+
+  await page.goto("/blog/kuuga-make-me-smile/");
   await expect(page.locator("article h1")).toBeVisible();
   await expect(page.locator("article").getByRole("listitem").first()).toBeVisible(); // tags
 
-  // The newest post links to the one before it.
+  // A post links to the one before it.
   await page.getByRole("link", { name: /older post/i }).click();
   await expect(page.getByRole("link", { name: /newer post/i })).toBeVisible();
 

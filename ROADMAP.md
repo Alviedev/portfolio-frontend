@@ -115,7 +115,13 @@ and to a game dev in five seconds.
       youtube-nocookie.com only when played; CSP updated). Each post has its own preview card
       (`npm run og`, checked by the smoke test). The dev-only editor matches the site, previews
       side by side like the real page, and tidies spacing on save. Post JSON cleaned up.
-- [ ] Blog: optional cover images.
+- [x] **Writing moves to Substack** (`alviedev.substack.com`, one publication for tech, games and
+      reviews). `scripts/fetch-substack.mjs` saves the feed to `src/data/substack.json`;
+      `.github/workflows/substack.yml` refreshes it every 6 hours and commits changes, which
+      redeploys the site. The blog page lists Substack posts (covers, subtitle, Subscribe box);
+      Home shows the two newest posts at the very bottom.
+- [ ] Repost Geats and Kuuga on Substack, then remove the built-in blog (post pages, editor,
+      BBCode, post preview cards) and redirect the old `/blog/<post>` URLs to their Substack posts.
 
 ## Phase 4: Checks and upkeep (1 day)
 

@@ -96,8 +96,8 @@ export const pageDescriptions = {
     es: "Software y videojuegos de Alvie: casos de estudio, proyectos en producción y juegos de game jams.",
   },
   blog: {
-    en: "Alvie's blog: long-form posts on tokusatsu, games and whatever else I'm thinking about, in English and Spanish.",
-    es: "El blog de Alvie: textos largos sobre tokusatsu, videojuegos y lo que se me ocurra, en inglés y español.",
+    en: "Alvie's writing: thoughts on tech and game development, and reviews of shows and games, on Substack.",
+    es: "Lo que escribe Alvie: ideas sobre tecnología y desarrollo de videojuegos, y reseñas de series y juegos, en Substack.",
   },
   games: {
     en: "Games by Alvie: PICO-8 arcade games, Godot jam entries and prototypes, most of them playable in the browser.",

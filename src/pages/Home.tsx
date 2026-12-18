@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import { Link } from "../components/LocalLink";
 import { site } from "../site";
 import { useI18n } from "../i18n";
-import { blogPosts } from "../data/posts";
+import { writing } from "../data/writing";
+import { EntryDateLine, EntryLink } from "../components/WritingEntry";
 import { Blob, Dot, Flower, HalfMoon, Squiggle, Starburst } from "../components/Shapes";
 import { LiveMascot } from "../components/LiveMascot";
 import { experience, proof } from "../site/experience";
@@ -86,7 +87,7 @@ export const meta: MetaFunction = ({ location }) =>
 
 export default function Home() {
   const { t, tr } = useI18n();
-  const latest = blogPosts[0];
+  const recentWriting = writing.slice(0, 2);
 
   return (
     <>
@@ -238,14 +239,31 @@ export default function Home() {
           </div>
         </div>
 
-        {/* The blog, kept off the board on purpose: a side thing, not part of the work. */}
-        {latest && (
-          <p className="mt-12 text-center text-ink-soft">
-            <span className="hand text-2xl">{t("home.blogAside")}</span>{" "}
-            <Link to={`/blog/${latest.id}`} className="link">
-              {latest.title}
-            </Link>
-          </p>
+        {/* Writing, kept off the board on purpose and last on the page: a side thing, not the work. */}
+        {recentWriting.length > 0 && (
+          <section className="mt-14" aria-labelledby="writing-title">
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <h2 id="writing-title" className="text-xl font-extrabold">
+                {t("home.writingTitle")}
+              </h2>
+              <Link to="/blog" className="link text-sm">
+                {t("home.allWriting")} →
+              </Link>
+            </div>
+            <ul className="mt-3 grid gap-x-8 gap-y-4 border-t-2 border-dashed border-ink/30 pt-4 sm:grid-cols-2">
+              {recentWriting.map((entry) => (
+                <li key={entry.href}>
+                  <EntryLink entry={entry} className="group block">
+                    <EntryDateLine entry={entry} />
+                    <span lang={entry.lang} className="mt-0.5 block text-lg font-bold leading-snug group-hover:underline">
+                      {entry.title}
+                      {entry.onSubstack && <span aria-hidden="true"> ↗</span>}
+                    </span>
+                  </EntryLink>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
       </section>
     </>
